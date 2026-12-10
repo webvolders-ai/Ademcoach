@@ -1,0 +1,2656 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>window.ADEMCOACH_START = {"basis": {"laatste": null, "m": 0.771335, "reeks": 0, "s": 8}, "dagen": {"2026-11-12": {"m": 15, "s": 0}, "2026-11-13": {"m": 35, "s": 0}, "2026-11-14": {"m": 26.55, "s": 2}, "2026-11-15": {"m": 52.37, "s": 5}, "2026-11-16": {"m": 34.01, "s": 5}, "2026-11-17": {"m": 28.73, "s": 2}, "2026-11-18": {"m": 11.53, "s": 2}, "2026-11-19": {"m": 24.17, "s": 2}, "2026-11-20": {"m": 11.93, "s": 1}, "2026-11-21": {"m": 9.15, "s": 1}, "2026-11-22": {"m": 18.82, "s": 1}, "2026-11-24": {"m": 19.4, "s": 2}, "2026-11-25": {"m": 31.42, "s": 3}, "2026-11-26": {"m": 28.41, "s": 3}, "2026-11-27": {"m": 17.61, "s": 2}, "2026-11-29": {"m": 24.05, "s": 1}, "2026-11-30": {"m": 12.61, "s": 1}, "2026-12-02": {"m": 6.2, "s": 1}, "2026-12-03": {"m": 6.2, "s": 1}, "2026-12-04": {"m": 19.13, "s": 1}, "2026-12-05": {"m": 35.61, "s": 3}}, "metingen": []};</script>
+<title>Ademcoach</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<style>
+  /* Layout: één kolom app. Startscherm met patroonkaarten en instellingen,
+     de sessie als schermvullende laag, en per patroon een eigen uitleglaag. */
+  :root{
+    --bg:#fbf5ea;
+    --bg-glow:#fffaf1;
+    --surface:#ffffff;
+    --surface-2:#f4ebdb;
+    --ink:#2e2f55;
+    --ink-soft:#75718f;
+    --line:rgba(46,47,85,.1);
+    --accent:#f47d31;
+    --accent-deep:#dc6318;
+    --accent-soft:rgba(244,125,49,.13);
+    --on-accent:#ffffff;
+    --sand:#efd8b0;
+    --sand-2:#f8ecd3;
+    --wet:#8a6038;
+    --shell:#e7b085;
+    --shell-line:#c98c5f;
+    --star:#e8935f;
+    --bar:#dc6318;
+    --shadow:0 1px 2px rgba(46,47,85,.05), 0 10px 30px rgba(46,47,85,.08);
+    --f-display:"Fredoka","Nunito Sans",system-ui,sans-serif;
+    --f-body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --r-lg:24px;
+    --r-md:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#17192f;
+      --bg-glow:#22244a;
+      --surface:#222447;
+      --surface-2:#1c1e3c;
+      --ink:#f6eee2;
+      --ink-soft:#a8a4c3;
+      --line:rgba(246,238,226,.1);
+      --accent:#f6894a;
+      --accent-deep:#f47d31;
+      --accent-soft:rgba(246,137,74,.17);
+      --on-accent:#ffffff;
+      --sand:#8c775a;
+      --sand-2:#a48d6a;
+      --wet:#2e2318;
+      --shell:#c99a74;
+      --shell-line:#8a6343;
+      --star:#d9844f;
+      --bar:#e06a22;
+      --shadow:0 1px 2px rgba(0,0,0,.2), 0 10px 30px rgba(0,0,0,.28);
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#17192f;
+    --bg-glow:#22244a;
+    --surface:#222447;
+    --surface-2:#1c1e3c;
+    --ink:#f6eee2;
+    --ink-soft:#a8a4c3;
+    --line:rgba(246,238,226,.1);
+    --accent:#f6894a;
+    --accent-deep:#f47d31;
+    --accent-soft:rgba(246,137,74,.17);
+    --on-accent:#ffffff;
+    --sand:#8c775a;
+    --sand-2:#a48d6a;
+    --wet:#2e2318;
+    --shell:#c99a74;
+    --shell-line:#8a6343;
+    --star:#d9844f;
+    --bar:#e06a22;
+    --shadow:0 1px 2px rgba(0,0,0,.2), 0 10px 30px rgba(0,0,0,.28);
+    color-scheme:dark;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:var(--f-body);
+    font-size:15px;
+    color:var(--ink);
+    background:radial-gradient(130% 70% at 50% -10%, var(--bg-glow) 0%, var(--bg) 60%) fixed, var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,p{margin:0}
+  button{font:inherit;color:inherit}
+  [hidden]{display:none!important}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:12px}
+
+  /* ════ startscherm ════ */
+  .app{
+    max-width:580px;margin:0 auto;
+    padding-block:28px 72px;
+    padding-left:max(16px, env(safe-area-inset-left, 0px));
+    padding-right:max(16px, env(safe-area-inset-right, 0px));
+    display:flex;flex-direction:column;gap:24px;
+  }
+  .kop{display:flex;flex-direction:column;gap:10px}
+  .merk{display:flex;align-items:center;gap:12px}
+  .merk-bol{
+    width:34px;height:34px;border-radius:50%;flex-shrink:0;
+    background:radial-gradient(circle at 35% 30%, #ffc9a3 0%, var(--accent) 50%, var(--accent-deep) 100%);
+    box-shadow:0 0 0 6px var(--accent-soft);
+    animation:adem 10s ease-in-out infinite;
+  }
+  @keyframes adem{
+    0%,100%{transform:scale(.82)}
+    45%{transform:scale(1)}
+  }
+  .merk h1{font:600 1.75rem/1 var(--f-display);letter-spacing:.01em}
+  .tagline{color:var(--ink-soft);font-size:.98rem;line-height:1.5;max-width:42ch}
+
+  /* ════ zijbalk: ademhistorie ════ */
+  .zijbalk{
+    background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);
+    padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0;
+  }
+  .z-kop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .z-kop h2{font:600 1.12rem/1.2 var(--f-display)}
+  .seg.seg-klein button{min-width:0;padding:6px 11px;font-size:.78rem}
+  .z-hero{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .z-hero b{font:600 2.6rem/1 var(--f-display);font-variant-numeric:tabular-nums}
+  .z-hero span{font-size:.86rem;font-weight:700;color:var(--ink-soft)}
+  .grafiek{position:relative;padding-top:4px}
+  .plot{position:relative;height:128px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--line)}
+  .kol{
+    position:relative;flex:1;min-width:0;height:100%;
+    display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+    cursor:pointer;border-radius:6px 6px 0 0;
+  }
+  .kol::before{content:"";position:absolute;inset:0;border-radius:6px 6px 0 0;background:var(--accent-soft);opacity:0;transition:opacity .15s}
+  .kol:hover::before,.kol.open::before{opacity:1}
+  .kol:focus-visible{outline-offset:0}
+  .staaf{
+    position:relative;width:100%;max-width:28px;height:0;
+    background:var(--bar);border-radius:4px 4px 0 0;
+    transition:height .6s cubic-bezier(.2,.8,.2,1);
+  }
+  .staaf.leeg{background:var(--line);border-radius:2px}
+  .waarde{
+    position:relative;font-size:.7rem;font-weight:800;color:var(--ink);
+    margin-bottom:3px;font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .gemlijn{position:absolute;left:0;right:0;height:0;border-top:2px dashed var(--ink-soft);opacity:.6;pointer-events:none}
+  .assen{display:flex;gap:2px;margin-top:6px;height:1.1em}
+  .assen span{
+    flex:1;min-width:0;display:flex;justify-content:center;
+    font-size:.7rem;font-weight:700;color:var(--ink-soft);white-space:nowrap;
+  }
+  .assen span:first-child{justify-content:flex-start}
+  .assen span:last-child{justify-content:flex-end}
+  .assen span.nu{color:var(--ink);font-weight:800}
+  .z-leeg{
+    position:absolute;left:10px;right:10px;top:38%;transform:translateY(-50%);
+    text-align:center;font-size:.84rem;line-height:1.45;color:var(--ink-soft);font-weight:600;
+    pointer-events:none;
+  }
+  .tip{
+    position:absolute;top:0;left:0;z-index:2;transform:translateY(calc(-100% - 2px));
+    background:var(--ink);color:var(--surface);border-radius:12px;padding:7px 11px;
+    display:flex;flex-direction:column;gap:1px;pointer-events:none;white-space:nowrap;
+    box-shadow:var(--shadow);
+  }
+  .tip b{font:600 .95rem/1.2 var(--f-display);font-variant-numeric:tabular-nums}
+  .tip span{font-size:.74rem;font-weight:700;opacity:.8}
+  .kern{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+  .kern div{
+    background:var(--surface-2);border-radius:14px;padding:10px 6px;
+    display:flex;flex-direction:column-reverse;align-items:center;gap:3px;text-align:center;min-width:0;
+  }
+  .kern dt{font-size:.7rem;font-weight:700;color:var(--ink-soft);line-height:1.25}
+  .kern dd{margin:0;font:600 1.3rem/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+  .streep{display:inline-block;width:12px;border-top:2px dashed var(--ink-soft);vertical-align:middle;margin-right:4px}
+  .z-noot{font-size:.8rem;color:var(--ink-soft);font-weight:600;line-height:1.5}
+
+  .label{
+    font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  .sectie{display:flex;flex-direction:column;gap:12px}
+
+  .goals{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .goal{
+    display:flex;flex-direction:column;gap:6px;min-width:0;
+    background:var(--surface);border:2px solid transparent;border-radius:var(--r-lg);
+    box-shadow:var(--shadow);padding:16px;cursor:pointer;text-align:left;
+    transition:border-color .25s, transform .2s, background-color .25s;
+  }
+  .goal:hover{transform:translateY(-2px)}
+  .goal.active{
+    border-color:var(--accent);
+    background:linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
+  }
+  .glyph{width:44px;height:44px;color:var(--accent);margin-bottom:4px;flex-shrink:0}
+  .glyph svg{width:100%;height:100%;display:block}
+  .g-name{font:600 1.08rem/1.2 var(--f-display)}
+  .g-doel{font-size:.85rem;color:var(--ink-soft);line-height:1.4}
+  .g-voet{
+    margin-top:auto;padding-top:10px;
+    display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  .ritme{
+    font-size:.74rem;font-weight:800;color:var(--accent-deep);
+    background:var(--accent-soft);padding:4px 10px;border-radius:999px;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .ritme-keuze{display:flex;gap:4px;flex-wrap:wrap}
+  button.ritme{border:1.5px solid transparent;cursor:pointer;font-family:inherit;line-height:1.2}
+  button.ritme[aria-pressed="false"]{background:transparent;color:var(--ink-soft);border-color:var(--line)}
+  button.ritme[aria-pressed="false"]:hover{color:var(--accent-deep);border-color:var(--accent)}
+  .g-uitleg{
+    font-size:.78rem;font-weight:700;background:none;border:none;padding:4px 2px;cursor:pointer;
+    text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px;
+    text-decoration-thickness:2px;
+  }
+  .g-uitleg:hover{color:var(--accent-deep)}
+
+  .paneel{
+    background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);
+    padding:18px;display:flex;flex-direction:column;gap:16px;
+  }
+  .rij{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .rij .label{letter-spacing:.1em}
+  .seg{display:flex;background:var(--surface-2);border-radius:999px;padding:4px;gap:2px}
+  .seg button{
+    min-width:44px;font-size:.88rem;font-weight:700;color:var(--ink-soft);
+    background:none;border:none;padding:8px 12px;border-radius:999px;cursor:pointer;
+    transition:background-color .2s, color .2s;font-variant-numeric:tabular-nums;
+  }
+  .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);box-shadow:0 3px 10px rgba(244,125,49,.35)}
+  .toggles{display:flex;gap:20px}
+  .tgl{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:.88rem;font-weight:700;color:var(--ink-soft);user-select:none}
+  .tgl input{position:absolute;opacity:0;width:1px;height:1px}
+  .sw{width:40px;height:23px;border-radius:999px;background:var(--line);position:relative;transition:background-color .2s;flex-shrink:0;border:1px solid var(--line)}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:var(--surface);transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .tgl input:checked + .sw{background:var(--accent)}
+  .tgl input:checked + .sw::after{transform:translateX(17px)}
+  .tgl input:focus-visible + .sw{outline:3px solid var(--accent);outline-offset:2px}
+  .unit{font-size:.78rem;color:var(--ink-soft);font-weight:600}
+
+  .startbtn{
+    font:600 1.15rem/1 var(--f-display);letter-spacing:.04em;
+    padding:18px;border:none;border-radius:999px;cursor:pointer;
+    background:linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
+    color:var(--on-accent);box-shadow:0 10px 26px rgba(244,125,49,.38);
+    transition:transform .15s, filter .2s;
+  }
+  .startbtn:hover{filter:brightness(1.05)}
+  .startbtn:active{transform:scale(.985)}
+
+  .tekstkaart{
+    background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);
+    padding:20px;display:flex;flex-direction:column;gap:10px;
+  }
+  .tekstkaart h2{font:600 1.15rem/1.3 var(--f-display);text-wrap:balance}
+  .tekstkaart p{font-size:.94rem;line-height:1.65;color:var(--ink-soft);max-width:65ch}
+  details{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+  summary{
+    cursor:pointer;font-weight:700;font-size:.92rem;list-style:none;
+    display:flex;align-items:center;gap:8px;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary::before{
+    content:"";width:8px;height:8px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);
+    transform:rotate(-45deg);transition:transform .2s;flex-shrink:0;
+  }
+  details[open] summary::before{transform:rotate(45deg)}
+  details p{margin-top:10px}
+  .klein{font-size:.78rem;color:var(--ink-soft);font-style:italic;opacity:.85}
+
+  /* ════ lagen ════ */
+  .laag{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .laag:not([hidden]){animation:laagIn .45s ease}
+  @keyframes laagIn{from{opacity:0}to{opacity:1}}
+
+  /* sessie */
+  .sessie{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:clamp(14px,3vh,26px);min-height:100%;
+    padding-block:calc(20px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-bottom, 0px));
+    padding-left:max(16px, env(safe-area-inset-left, 0px));
+    padding-right:max(16px, env(safe-area-inset-right, 0px));
+    background:radial-gradient(110% 80% at 50% 45%, var(--bg-glow) 0%, var(--bg) 70%);
+  }
+  .s-naam{text-align:center;display:flex;flex-direction:column;gap:4px}
+  .s-naam b{font:600 1.1rem/1.2 var(--f-display)}
+  .s-naam span{font-size:.82rem;font-weight:700;color:var(--ink-soft);letter-spacing:.06em;font-variant-numeric:tabular-nums}
+  .stage{position:relative;width:min(84vmin, 460px);aspect-ratio:1;max-width:100%}
+  .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}
+  .ring circle{fill:none;stroke-width:1.1}
+  .ring .spoor{stroke:var(--line)}
+  .ring .voortgang{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
+  .center{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    pointer-events:none;
+    text-shadow:0 0 18px var(--bg), 0 0 6px var(--bg);
+  }
+  .fase{font-size:.95rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+  .tel{font:500 3.8rem/1 var(--f-display);font-variant-numeric:tabular-nums}
+  .sessieinfo{color:var(--ink-soft);font-size:.92rem;font-weight:700;font-variant-numeric:tabular-nums;min-height:1.3em;text-align:center}
+  /* borstband */
+  .bandrij{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .bandbtn{font-size:.84rem;font-weight:800;padding:8px 18px;border-radius:999px;cursor:pointer;background:var(--surface);border:2px solid var(--accent);color:var(--accent-deep)}
+  .bandbtn:hover{background:var(--accent-soft)}
+  .bandbtn.aan{border-color:var(--line);color:var(--ink-soft)}
+  .bandlink{font-size:.78rem;font-weight:700;background:none;border:none;padding:2px;cursor:pointer;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px}
+  .bandmelding{font-size:.82rem;line-height:1.5;color:var(--ink-soft);font-weight:600;margin-top:-6px;max-width:60ch}
+  .bandmelding.fout{color:var(--accent-deep)}
+  .bandpunt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:6px;vertical-align:middle}
+  .bandpunt.aan{background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .bandlive{width:min(460px,100%);display:flex;flex-direction:column;gap:8px}
+  .bl-cijfers{display:flex;justify-content:center;gap:32px}
+  .bl-cijfers div{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .bl-cijfers b{font:600 1.6rem/1 var(--f-display);font-variant-numeric:tabular-nums}
+  .bl-cijfers span{font-size:.74rem;font-weight:700;color:var(--ink-soft);text-align:center}
+  #bandCanvas{width:100%;height:84px;display:block}
+  .sessie.met-band .stage{width:min(62vmin,380px)}
+  .stopbtn{
+    font-size:.92rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    padding:14px 52px;border-radius:999px;cursor:pointer;
+    background:var(--surface);border:2px solid var(--line);box-shadow:var(--shadow);
+    transition:border-color .2s, transform .15s;
+  }
+  .stopbtn:hover{border-color:var(--ink-soft)}
+  .stopbtn:active{transform:scale(.97)}
+  /* stopknop is verborgen tot je de muis beweegt of het scherm aanraakt */
+  .stopbtn{opacity:0;pointer-events:none;transition:opacity .8s ease, border-color .2s, transform .15s}
+  .sessie.toon-stop .stopbtn{opacity:1;pointer-events:auto;transition:opacity .25s ease, border-color .2s, transform .15s}
+  .sessie.verberg-cursor{cursor:none}
+  .sessie:focus{outline:none}
+
+  /* uitleg */
+  .u-inner{
+    max-width:620px;margin:0 auto;
+    padding-block:calc(18px + env(safe-area-inset-top, 0px)) calc(64px + env(safe-area-inset-bottom, 0px));
+    padding-left:max(16px, env(safe-area-inset-left, 0px));
+    padding-right:max(16px, env(safe-area-inset-right, 0px));
+    display:flex;flex-direction:column;gap:16px;
+  }
+  .terugbtn{
+    align-self:flex-start;font-size:.88rem;font-weight:800;
+    background:var(--surface);border:2px solid var(--line);border-radius:999px;
+    padding:9px 18px 9px 14px;cursor:pointer;box-shadow:var(--shadow);
+    display:flex;align-items:center;gap:8px;
+  }
+  .terugbtn::before{
+    content:"";width:8px;height:8px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;
+    transform:rotate(45deg);margin-left:3px;
+  }
+  .terugbtn:hover{border-color:var(--ink-soft)}
+  .u-hero{display:flex;gap:16px;align-items:center;margin-top:6px}
+  .u-hero .glyph{width:64px;height:64px;margin:0}
+  .u-hero h1{font:600 1.8rem/1.1 var(--f-display);text-wrap:balance}
+  .u-sub{color:var(--ink-soft);font-size:.92rem;font-weight:600;margin-top:4px}
+  .feiten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .feit{background:var(--surface);border-radius:var(--r-md);box-shadow:var(--shadow);padding:14px 10px;text-align:center}
+  .feit b{display:block;font:600 1.55rem/1.1 var(--f-display);color:var(--accent-deep);font-variant-numeric:tabular-nums}
+  .feit span{display:block;font-size:.74rem;color:var(--ink-soft);margin-top:5px;line-height:1.35;font-weight:700}
+  .kaart{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .kaart h3{font:600 1.08rem/1.3 var(--f-display);text-wrap:balance}
+  .cap{font-size:.88rem;line-height:1.6;color:var(--ink-soft);max-width:65ch}
+  .cyclus{display:flex;gap:5px;min-height:60px}
+  .cyc{
+    border-radius:12px;padding:8px 10px;min-width:0;
+    display:flex;flex-direction:column;justify-content:center;gap:2px;overflow:hidden;
+  }
+  .cyc span{font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+  .cyc b{font:600 1.05rem/1 var(--f-display);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .cyc.in{background:var(--accent);color:var(--on-accent)}
+  .cyc.out{background:var(--accent-soft);color:var(--accent-deep);border:2px solid var(--accent)}
+  .cyc.hold{background:repeating-linear-gradient(135deg, var(--surface-2) 0 7px, var(--line) 7px 9px);color:var(--ink)}
+  #hartCanvas{width:100%;height:240px;display:block}
+  #balansCanvas{width:100%;height:100px;display:block}
+  .baklabels{display:flex;justify-content:space-between;gap:10px;font-size:.78rem;font-weight:800;color:var(--ink-soft)}
+  .legenda{display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;font-weight:700;color:var(--ink-soft)}
+  .legenda i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  .stappen{display:flex;flex-direction:column;gap:12px}
+  .stap{display:flex;gap:12px;align-items:flex-start}
+  .stap .nr{
+    flex-shrink:0;width:30px;height:30px;border-radius:50%;
+    background:var(--accent-soft);color:var(--accent-deep);
+    display:flex;align-items:center;justify-content:center;font:600 .95rem var(--f-display);
+  }
+  .stap p{font-size:.9rem;line-height:1.55;color:var(--ink-soft);padding-top:4px;max-width:60ch}
+  .instructie{display:flex;flex-direction:column;gap:14px}
+  .ins b{display:block;font:600 .98rem/1.3 var(--f-display);margin-bottom:3px}
+  .ins p{font-size:.9rem;line-height:1.55;color:var(--ink-soft);max-width:62ch}
+  #uCheck{border-top:1px solid var(--line);padding-top:12px}
+  #uLichaam{border-top:1px solid var(--line);padding-top:14px}
+
+  .toast{
+    position:fixed;left:50%;z-index:30;
+    bottom:calc(28px + env(safe-area-inset-bottom, 0px));
+    transform:translate(-50%,16px);
+    background:var(--surface);border:2px solid var(--accent);
+    padding:13px 22px;border-radius:999px;font-size:.92rem;font-weight:700;
+    opacity:0;pointer-events:none;transition:opacity .45s, transform .45s;
+    box-shadow:var(--shadow);text-align:center;width:max-content;max-width:calc(100vw - 32px);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  .hoofdkolom{display:contents}
+  .zijbalk{order:1}
+  .tekstkaart{order:2}
+  @media (min-width:980px){
+    .app{max-width:1010px;display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:28px;align-items:start}
+    .hoofdkolom{display:flex;flex-direction:column;gap:24px;min-width:0;grid-column:1;grid-row:1}
+    .zijbalk{grid-column:2;grid-row:1}
+  }
+  /* metingen met de borstband */
+  .z-band{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:16px}
+  .z-band h3{font:600 1.02rem/1.2 var(--f-display)}
+  #cohCanvas{width:100%;height:110px;display:block}
+  .metlijst{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .metlijst li{display:flex;flex-direction:column;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .metlijst li:last-child{border-bottom:0;padding-bottom:0}
+  .met-kop{font-size:.8rem;font-weight:800;font-variant-numeric:tabular-nums}
+  .chips{display:flex;flex-wrap:wrap;gap:4px}
+  .chip{font-size:.72rem;font-weight:700;color:var(--ink-soft);background:var(--surface-2);padding:3px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
+  .chip.hoofd{color:var(--accent-deep);background:var(--accent-soft)}
+  #exportBtn{align-self:flex-start}
+  .exportveld{width:100%;min-height:120px;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--surface-2);color:var(--ink);resize:vertical}
+  /* vraag: al gegeten? */
+  .vraaglaag{position:fixed;inset:0;z-index:40;background:rgba(20,20,40,.45);display:flex;align-items:center;justify-content:center;
+    padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+  .vraaglaag[hidden]{display:none}
+  .vraagkaart{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:22px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px}
+  .vraagkaart h2{font:600 1.3rem/1.2 var(--f-display)}
+  .vraagkaart p{font-size:.9rem;line-height:1.5;color:var(--ink-soft)}
+  .vraagknoppen{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  .vraagbtn{flex:1;font-size:.92rem;font-weight:800;padding:12px 16px;border-radius:999px;cursor:pointer;background:var(--surface);border:2px solid var(--line);color:var(--ink)}
+  .vraagbtn.hoofd{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  @media (max-width:460px){
+    .goals{grid-template-columns:1fr}
+    .goal{display:grid;grid-template-columns:44px 1fr;column-gap:14px;row-gap:4px}
+    .goal .glyph{grid-row:span 2;margin:0}
+    .g-voet{grid-column:1 / -1}
+    .rij{flex-direction:column;align-items:flex-start}
+    .u-hero .glyph{width:52px;height:52px}
+    .u-hero h1{font-size:1.5rem}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .merk-bol{animation:none}
+    .laag:not([hidden]){animation:none}
+    .goal,.startbtn,.toast,.staaf{transition:none}
+  }
+</style>
+
+<!-- ════ startscherm ════ -->
+<main class="app" id="homeView">
+  <div class="hoofdkolom">
+  <header class="kop">
+    <div class="merk"><div class="merk-bol" aria-hidden="true"></div><h1>Ademcoach</h1></div>
+    <p class="tagline">Kies een doel, druk op start en volg het beeld. Je zenuwstelsel doet de rest.</p>
+  </header>
+
+  <section class="sectie" aria-labelledby="doelLabel">
+    <h2 class="label" id="doelLabel">Kies je doel</h2>
+    <div class="goals" id="goals"></div>
+  </section>
+
+  <section class="paneel" aria-label="Instellingen">
+    <div class="rij">
+      <span class="label">Sessieduur <span class="unit">in minuten</span></span>
+      <div class="seg" id="duurSeg" role="group" aria-label="Sessieduur">
+        <button type="button" data-min="5" aria-pressed="true">5</button>
+        <button type="button" data-min="6" aria-pressed="false">6</button>
+        <button type="button" data-min="10" aria-pressed="false">10</button>
+        <button type="button" data-min="0" aria-pressed="false" aria-label="Geen timer">∞</button>
+      </div>
+    </div>
+    <div class="rij">
+      <span class="label">Bij elke fasewissel</span>
+      <div class="toggles">
+        <label class="tgl" for="tglGeluid"><input type="checkbox" id="tglGeluid"><span class="sw"></span>Belletje</label>
+        <label class="tgl" for="tglTril"><input type="checkbox" id="tglTril"><span class="sw"></span>Trilling</label>
+      </div>
+    </div>
+    <div class="rij">
+      <span class="label">Ademtoon <span class="unit">volg met je ogen dicht</span></span>
+      <div class="toggles">
+        <label class="tgl" for="tglAdemtoon"><input type="checkbox" id="tglAdemtoon"><span class="sw"></span>Aan</label>
+      </div>
+    </div>
+    <div class="rij">
+      <span class="label">Borstband <span class="unit"><span class="bandpunt" id="bandPunt"></span><span id="bandStatus">niet verbonden</span></span></span>
+      <div class="bandrij">
+        <button type="button" class="bandlink" id="bandAlle">Band niet in de lijst?</button>
+        <button type="button" class="bandbtn" id="bandBtn">Verbind</button>
+      </div>
+    </div>
+    <p class="bandmelding" id="bandMelding" hidden></p>
+    <button class="startbtn" id="startBtn" type="button">Start sessie</button>
+  </section>
+
+  <section class="tekstkaart">
+    <h2 id="infoTitel"></h2>
+    <p id="infoTekst"></p>
+    <details>
+      <summary>Wat is HRV eigenlijk, en waarom werkt dit?</summary>
+      <p>HRV staat voor hartritmevariabiliteit: de kleine verschillen in tijd tussen je hartslagen. Klinkt als een storing, maar het is juist een teken van gezondheid. Een hart met veel variabiliteit is als een goede chauffeur die soepel gas geeft en remt, in plaats van alleen maar plankgas te kennen.</p>
+      <p>Langzaam ademen, rond de zes keer per minuut, activeert het parasympathische deel van je zenuwstelsel. Dat is de herstelstand van je lichaam. De nervus vagus speelt daarin de hoofdrol: zie hem als het rempedaal op je stressrespons. En dat pedaal zit vooral op je uitademing. Adem je langer uit dan in, dan trap je de rem dus net wat harder in.</p>
+      <p>Wil je per patroon zien wat er in je lichaam gebeurt? Tik op "Hoe werkt dit?" bij een patroon.</p>
+    </details>
+    <p class="klein">Dit is een hulpmiddel voor ontspanning, geen medisch advies. Word je duizelig, adem dan gewoon weer normaal.</p>
+  </section>
+  </div>
+
+  <aside class="zijbalk" aria-labelledby="histTitel">
+    <div class="z-kop">
+      <h2 id="histTitel">Jouw ademritme</h2>
+      <div class="seg seg-klein" id="periodeSeg" role="group" aria-label="Periode">
+        <button type="button" data-dagen="7" aria-pressed="true">7 dagen</button>
+        <button type="button" data-dagen="30" aria-pressed="false">30 dagen</button>
+      </div>
+    </div>
+    <div class="z-hero"><b id="histTotaal">0</b><span id="histTotaalLbl">minuten in de afgelopen 7 dagen</span></div>
+    <div class="grafiek" id="grafiek">
+      <div class="plot" id="plot" role="list" aria-label="Minuten geademd per dag"></div>
+      <div class="assen" id="assen" aria-hidden="true"></div>
+      <p class="z-leeg" id="histLeeg" hidden>Nog geen sessies in deze periode. Na je eerste sessie verschijnt hier je eerste staaf.</p>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <dl class="kern">
+      <div><dt>dagen op rij</dt><dd id="kReeks">0</dd></div>
+      <div><dt>dagen geademd</dt><dd id="kActief">0/7</dd></div>
+      <div><dt><i class="streep" aria-hidden="true"></i>gem. per dag</dt><dd id="kGem">0 min</dd></div>
+    </dl>
+    <p class="z-noot" id="histAlles" hidden></p>
+    <p class="z-noot" id="histNoot" hidden></p>
+
+    <div class="z-band">
+      <h3>Met je borstband</h3>
+      <p class="z-noot" id="bandLeeg">Doe een sessie met je borstband verbonden. Dan zie je hier per sessie je coherence, hoe snel je erop zat en hoe groot de golf in je hartslag was.</p>
+      <div id="bandInhoud" class="z-band" style="border:0;padding:0" hidden>
+        <dl class="kern">
+          <div><dt>coherence, gem.</dt><dd id="bkCoh">--</dd></div>
+          <div><dt>hoog na</dt><dd id="bkHoog">--</dd></div>
+          <div><dt>golf, slagen/min</dt><dd id="bkGolf">--</dd></div>
+        </dl>
+        <p class="z-noot">Gemiddelde van je laatste 7 sessies met de band.</p>
+        <p class="z-noot" id="bandTrend" hidden></p>
+        <canvas id="cohCanvas" aria-label="Gemiddelde coherence per sessie, laatste 20 sessies"></canvas>
+        <p class="z-noot">Coherence per sessie. Boven de stippellijn (80%) is hoog.</p>
+        <ol class="metlijst" id="metLijst"></ol>
+        <button type="button" class="bandlink" id="metMeer" hidden></button>
+        <button type="button" class="bandbtn" id="exportBtn">Kopieer metingen voor Claude</button>
+        <p class="z-noot" id="exportNoot" hidden></p>
+        <textarea id="exportVeld" class="exportveld" readonly hidden aria-label="Je metingen als tekst"></textarea>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- ════ sessie ════ -->
+<div class="laag sessie" id="sessieView" hidden role="dialog" aria-modal="true" aria-label="Ademsessie" tabindex="-1">
+  <div class="s-naam"><b id="sNaam"></b><span id="sRitme"></span></div>
+  <div class="stage" id="stage">
+    <canvas id="canvas"></canvas>
+    <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+      <circle class="spoor" cx="50" cy="50" r="49"/>
+      <circle class="voortgang" id="ring" cx="50" cy="50" r="49" pathLength="100"/>
+    </svg>
+    <div class="center" aria-live="polite">
+      <div class="fase" id="faseLbl"></div>
+      <div class="tel" id="telLbl"></div>
+    </div>
+  </div>
+  <div class="bandlive" id="bandLive" hidden>
+    <div class="bl-cijfers">
+      <div><b id="bandHr">--</b><span>slagen per minuut</span></div>
+      <div><b id="bandCoh">--</b><span id="bandCohLbl">coherence, na 45 s</span></div>
+    </div>
+    <canvas id="bandCanvas" aria-label="Je hartslag van de laatste minuut, met je ademritme eronder"></canvas>
+  </div>
+  <div class="sessieinfo" id="sessieInfo"></div>
+  <button class="stopbtn" id="stopBtn" type="button">Stop</button>
+</div>
+
+<!-- ════ uitleg ════ -->
+<div class="laag" id="uitlegView" hidden role="dialog" aria-modal="true" aria-labelledby="uTitel">
+  <div class="u-inner">
+    <button class="terugbtn" id="terugBtn" type="button">Terug</button>
+    <div class="u-hero">
+      <div class="glyph" id="uGlyph" aria-hidden="true"></div>
+      <div><h1 id="uTitel"></h1><p class="u-sub" id="uSub"></p></div>
+    </div>
+    <div class="feiten" id="uFeiten"></div>
+
+    <section class="kaart">
+      <h3>Eén ademcyclus</h3>
+      <div class="cyclus" id="uCyclus"></div>
+      <p class="cap" id="uCyclusCap"></p>
+    </section>
+
+    <section class="kaart" id="uInstructieKaart" hidden>
+      <h3>Zo adem je</h3>
+      <div class="instructie" id="uInstructie"></div>
+      <p class="cap" id="uCheck"></p>
+    </section>
+
+    <section class="kaart">
+      <h3>Je hart danst mee met je adem</h3>
+      <div class="legenda">
+        <span><i style="background:var(--accent)"></i>Longvulling</span>
+        <span><i style="background:var(--ink)"></i>Hartslag</span>
+      </div>
+      <canvas id="hartCanvas" aria-label="Grafiek van longvulling en hartslag tijdens één cyclus"></canvas>
+      <p class="cap">Live in het ritme van dit patroon. Je hartslag volgt je adem met een kleine vertraging: omhoog bij inademen, omlaag bij uitademen. Die golfbeweging heet respiratoire sinusaritmie, en hoe groter de golf, hoe hoger je HRV.</p>
+    </section>
+
+    <section class="kaart">
+      <h3>Gas en rem in je zenuwstelsel</h3>
+      <div class="baklabels"><span>Gaspedaal · actie</span><span>Rempedaal · herstel</span></div>
+      <canvas id="balansCanvas" aria-label="Balans tussen gas en rem tijdens dit patroon"></canvas>
+      <p class="cap">Je autonome zenuwstelsel heeft een gaspedaal (sympathisch, klaar voor actie) en een rempedaal (parasympathisch, herstel, aangestuurd door de nervus vagus). Het bolletje schuift live mee met het ademritme. Het driehoekje laat zien waar het zwaartepunt van dit patroon ligt over een hele cyclus.</p>
+    </section>
+
+    <section class="kaart">
+      <h3>Zo werkt de keten</h3>
+      <div class="stappen">
+        <div class="stap"><div class="nr">1</div><p>Een trage, diepe inademing rekt je longen en borstkas op. Rekreceptoren melden bij je hersenstam dat er ruimte en rust is.</p></div>
+        <div class="stap"><div class="nr">2</div><p>Je hersenstam schakelt de nervus vagus in, de hoofdkabel van je rust en herstelstand.</p></div>
+        <div class="stap"><div class="nr">3</div><p>Vooral tijdens de uitademing trapt de vagus op de rem. Je hartslag zakt, je spieren ontspannen en je lijf schakelt naar herstel.</p></div>
+      </div>
+      <p class="cap" id="uLichaam"></p>
+    </section>
+
+    <button class="startbtn" id="uStart" type="button">Probeer dit patroon</button>
+    <p class="klein">Ademwerk is een goed onderbouwd hulpmiddel voor ontspanning, geen behandeling of medicijn. Dit is geen medisch advies.</p>
+  </div>
+</div>
+
+<div class="vraaglaag" id="etenVraag" hidden role="dialog" aria-modal="true" aria-labelledby="etenTitel">
+  <div class="vraagkaart">
+    <h2 id="etenTitel">Heb je al gegeten?</h2>
+    <p>Na het eten ligt je hartslag een tijdje hoger. Zo kun je je ochtendmetingen eerlijk vergelijken.</p>
+    <div class="vraagknoppen">
+      <button type="button" class="vraagbtn" id="etenNee">Nog niet</button>
+      <button type="button" class="vraagbtn hoofd" id="etenJa">Ja, al gegeten</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ── iconen per patroon ────────────────────────────── */
+  const GLYPH = {
+    golf: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2" opacity=".3"/><path d="M3.12 22 C8 17.5 12 26.5 16.5 22 S25 17.5 29.5 22 S35 24 36.88 22 A17 17 0 0 1 3.12 22Z" fill="currentColor"/></svg>',
+    bubbel: '<svg viewBox="0 0 40 40"><circle cx="19" cy="22" r="13" fill="currentColor"/><ellipse cx="14.5" cy="16.5" rx="3.6" ry="2" transform="rotate(-30 14.5 16.5)" style="fill:var(--surface)" opacity=".8"/><circle cx="33" cy="9" r="2.8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="35.5" cy="17" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
+    box: '<svg viewBox="0 0 40 40"><rect x="7" y="7" width="26" height="26" rx="4" fill="currentColor" opacity=".14"/><rect x="7" y="7" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="2" opacity=".35"/><path d="M7 33 V7 H33" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="7" r="4" style="fill:var(--surface)" stroke="currentColor" stroke-width="2.4"/></svg>',
+    strand: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" style="fill:var(--sand)"/><path d="M3.12 18 C8 22 12 14 17 18 S26 22 30 18 S35 16 36.88 18 A17 17 0 0 0 3.12 18Z" fill="currentColor"/><path d="M3.12 18 C8 22 12 14 17 18 S26 22 30 18 S35 16 36.88 18" fill="none" style="stroke:var(--surface)" stroke-width="1.6"/><path d="M22 30 a3.6 3.6 0 0 1 7.2 0Z" style="fill:var(--shell)"/><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2" opacity=".3"/></svg>'
+  };
+
+  /* ── patronen ──────────────────────────────────────── */
+  const PATRONEN = {
+    coherent: {
+      naam: "Balans & HRV",
+      doel: "Maximale HRV en rust in het hele systeem",
+      ritme: "4,5 in · 5,5 uit",
+      anim: "golf",
+      fases: [
+        {lbl:"Adem in", dur:4.5, type:"in"},
+        {lbl:"Adem uit", dur:5.5, type:"out"}
+      ],
+      varianten: [
+        {kort:"4,5 · 5,5", ritme:"4,5 in · 5,5 uit", in:4.5, uit:5.5,
+         feiten:[["6","ademhalingen per minuut"],["10 s","per volledige cyclus"],["max","HRV uitslag rond dit tempo"]]},
+        {kort:"5 · 7", ritme:"5 in · 7 uit", in:5, uit:7,
+         feiten:[["5","ademhalingen per minuut"],["12 s","per volledige cyclus"],["7 s","uitademen, extra lang op de rem"]]}
+      ],
+      uitleg: "Rond de zes ademhalingen per minuut komen je ademhaling, hartslag en bloeddruk in hetzelfde ritme te zwaaien, alsof het hele orkest eindelijk naar dezelfde dirigent kijkt. Dit tempo, ook wel je resonantiefrequentie genoemd, geeft in onderzoek doorgaans de grootste HRV uitslag. In beeld stijgt het water als je inademt en zakt het als je uitademt.",
+      feiten: [["6","ademhalingen per minuut"],["10 s","per volledige cyclus"],["max","HRV uitslag rond dit tempo"]],
+      lichaam: "Waarom juist dit tempo? Je bloeddruk golft van nature in een ritme van zo'n tien seconden. Adem je in datzelfde ritme, dan gaan adem, hartslag en bloeddruk in de maat lopen. Dat heet resonantie. Je hartslag schommelt daardoor per ademteug flink omhoog en omlaag, en juist die grote schommeling is een hoge HRV.",
+      instructie: [
+        ["Adem in door je neus, naar je buik", "Leg een hand op je buik. Die beweegt naar buiten als je inademt, terwijl je borst en schouders bijna stil blijven. Vul je longen tot zo'n 70 à 80 procent. Ruim en comfortabel, niet maximaal."],
+        ["Laat de uitademing vanzelf gaan", "Niet duwen of blazen. Ontspan je buik en laat de lucht er rustig uitstromen, als een langzame zucht. Door je neus of door licht getuite lippen, wat jij fijn vindt. Getuite lippen helpen om de lucht over de hele uitademing te verdelen."],
+        ["Laat het in elkaar overlopen", "Geen pauze bovenaan of onderaan. Zodra je uitademing klaar is, begint de inademing weer zacht. Volg het water in de animatie: dat stroomt ook door zonder stil te staan."],
+        ["Te vroeg vol of leeg? Pas de hoeveelheid aan", "Houd het tempo vast en verander hoeveel lucht je verplaatst. Ben je na 2 seconden al vol, adem dan zachter in zodat het over de hele inademing verdeeld wordt."]
+      ],
+      check: "Zo weet je of het goed gaat: na een paar minuten voel je je ontspannen en een beetje loom. Word je duizelig, krijg je tintelingen in je vingers of het gevoel dat je naar lucht hapt, dan adem je te diep. Maak je ademhaling dan kleiner en zachter en houd het tempo aan."
+    },
+    slaap: {
+      naam: "4·7·8 slapen",
+      doel: "Ontspannen en makkelijker inslapen",
+      ritme: "4 in · 7 vast · 8 uit",
+      anim: "bubbel",
+      fases: [
+        {lbl:"Adem in", dur:4, type:"in"},
+        {lbl:"Vasthouden", dur:7, type:"hold"},
+        {lbl:"Adem uit", dur:8, type:"out"}
+      ],
+      uitleg: "De lange uitademing en de pauze geven je zenuwstelsel het signaal dat er niets is om van weg te rennen. Vergelijk het met een auto die je stationair laat draaien: het toerental zakt vanzelf. In beeld blaast de bubbel op met je adem, zweeft even en loopt dan langzaam leeg. De eerste keer voelt acht seconden uitademen lang, dat went snel.",
+      feiten: [["2×","zo lang uit als in"],["7 s","pauze met volle longen"],["±3","ademhalingen per minuut"]],
+      lichaam: "De pauze met volle longen laat het seintje van je rekreceptoren extra lang doorwerken, en de uitademing van acht seconden houdt de vagusrem stevig ingetrapt. Samen duwt dat je zenuwstelsel richting de slaapstand. Oefen het patroon eerst een paar keer overdag, dan voelt het tellen 's avonds vanzelfsprekend."
+    },
+    box: {
+      naam: "Box breathing",
+      doel: "Focus en kalmte onder druk",
+      ritme: "4 · 4 · 4 · 4",
+      anim: "box",
+      fases: [
+        {lbl:"Adem in", dur:4, type:"in"},
+        {lbl:"Vasthouden", dur:4, type:"hold"},
+        {lbl:"Adem uit", dur:4, type:"out"},
+        {lbl:"Vasthouden", dur:4, type:"hold"}
+      ],
+      uitleg: "Vier gelijke stappen, als de vier zijden van een vierkant. In beeld loopt een lichtpuntje elke fase precies één zijde af: omhoog bij inademen, opzij bij vasthouden, omlaag bij uitademen. Juist dat volgen geeft je hoofd iets te doen, waardoor piekeren minder ruimte krijgt.",
+      feiten: [["4 s","per zijde van het vierkant"],["3,75","ademhalingen per minuut"],["4","gelijke fasen"]],
+      lichaam: "Box breathing mikt minder op maximale HRV en meer op controle. Het gelijkmatige tellen vertraagt je adem, goed voor de vagusrem, en geeft je aandacht een simpel anker dat je zelfs onder hoge spanning kunt vasthouden. Daarom is het favoriet bij militairen, hulpverleners en sporters die met een koel hoofd moeten presteren."
+    },
+    rust: {
+      naam: "Verlengde uitademing",
+      doel: "Snel rustig via de nervus vagus",
+      ritme: "4 in · 8 uit",
+      anim: "strand",
+      fases: [
+        {lbl:"Adem in", dur:4, type:"in"},
+        {lbl:"Adem uit", dur:8, type:"out"}
+      ],
+      uitleg: "Bij elke uitademing daalt je hartslag een beetje, bij elke inademing stijgt die weer. Door de uitademing flink te rekken geef je de nervus vagus, je ingebouwde rempedaal, meer tijd om zijn werk te doen. In beeld zie je eb en vloed: de zee komt op als je inademt en trekt zich heel langzaam terug als je uitademt.",
+      feiten: [["2:1","uitademen tegenover inademen"],["5","ademhalingen per minuut"],["8 s","op de rem, elke cyclus"]],
+      lichaam: "Inademen hoort bij het gaspedaal, want je hartslag stijgt iets. Uitademen hoort bij de rem, want je hartslag daalt. Door twee keer zo lang uit te ademen als in, sta je per minuut veel langer op de rem dan op het gas. Kijk naar het bolletje hierboven: het hangt bij dit patroon flink naar rechts. Het effect merk je vaak al binnen een paar minuten."
+    }
+  };
+
+  /* ── elementen ─────────────────────────────────────── */
+  const $ = id => document.getElementById(id);
+  const el = {
+    home:$("homeView"), sessie:$("sessieView"), uitleg:$("uitlegView"),
+    goals:$("goals"),
+    sNaam:$("sNaam"), sRitme:$("sRitme"),
+    canvas:$("canvas"), ring:$("ring"),
+    fase:$("faseLbl"), tel:$("telLbl"), info:$("sessieInfo"),
+    duurSeg:$("duurSeg"), start:$("startBtn"), stop:$("stopBtn"),
+    geluid:$("tglGeluid"), tril:$("tglTril"),
+    infoTitel:$("infoTitel"), infoTekst:$("infoTekst"), toast:$("toast"),
+    terug:$("terugBtn"), uGlyph:$("uGlyph"), uTitel:$("uTitel"), uSub:$("uSub"),
+    uFeiten:$("uFeiten"), uCyclus:$("uCyclus"), uCyclusCap:$("uCyclusCap"),
+    uLichaam:$("uLichaam"), uStart:$("uStart"),
+    hartCv:$("hartCanvas"), balansCv:$("balansCanvas")
+  };
+  const ctx = el.canvas.getContext("2d");
+  const hctx = el.hartCv.getContext("2d");
+  const bctx = el.balansCv.getContext("2d");
+
+  const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let reduced = mqMotion.matches;
+  if (mqMotion.addEventListener) mqMotion.addEventListener("change", e => { reduced = e.matches; });
+
+  /* ── state ─────────────────────────────────────────── */
+  let patroonKey = "coherent";
+  let duurMin = 5;              // 0 = geen timer
+  let running = false;
+  let rafId = null;
+  let faseIdx = 0, faseStart = 0, sessieStart = 0, prepTot = 0;
+  let ringStart = 0, ringDuur = 0;   // ∞: de ring vult zich in een random tijd
+  const nieuweRingDuur = () => 240 + Math.random() * 660;   // 4 tot 15 minuten
+  let begonnen = false, afronden = false;
+  let pos = 0, holdPos = 0;
+  let laatsteTel = null, laatsteFase = null;
+  let toastTimer = null, audioCtx = null, wakeLock = null;
+  let W = 0, H = 0;
+  let waterBellen = [], microBellen = [], spoor = [], schuim = [];
+  let natLijn = null, natAlpha = 0, vorigeEdge = -1e9;
+  let zandLaag = null, hartLaag = null, balansLaag = null, hartGeo = null;
+  let uitlegKey = null, uitlegRaf = null, uitlegStart = 0, uNeedle = 0.5;
+  let hw = 0, hh = 0, bw = 0, bh = 0;
+
+  /* ── kleuren uit de thema-tokens ───────────────────── */
+  let T = null;
+  function naarRgb(v){
+    v = (v || "").trim();
+    if (!v) return [0,0,0];
+    if (v.startsWith("rgb")) return v.match(/[\d.]+/g).slice(0,3).map(Number);
+    v = v.replace("#","");
+    if (v.length === 3) v = v.split("").map(c => c + c).join("");
+    const n = parseInt(v, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  const rgba = (c, a) => "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")";
+  const mix = (a, b, t) => [0,1,2].map(i => Math.round(a[i] + (b[i] - a[i]) * t));
+  function leesTokens(){
+    const s = getComputedStyle(document.documentElement);
+    const g = n => naarRgb(s.getPropertyValue(n));
+    T = {
+      accent:g("--accent"), deep:g("--accent-deep"), ink:g("--ink"),
+      surface:g("--surface"), bg:g("--bg"),
+      sand:g("--sand"), sand2:g("--sand-2"), wet:g("--wet"),
+      shell:g("--shell"), shellLine:g("--shell-line"), star:g("--star")
+    };
+    T.donker = mix(T.deep, [70,30,10], 0.25);
+    zandLaag = null; hartLaag = null; balansLaag = null;
+  }
+  leesTokens();
+  const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+  if (mqDark.addEventListener) mqDark.addEventListener("change", leesTokens);
+  new MutationObserver(leesTokens).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
+  const oranje = (a, d) => rgba(d ? mix(T.accent, T.donker, d) : T.accent, a);
+
+  /* ── ademhistorie: opslag ──────────────────────────── */
+  // Per dag: minuten (m) en sessies (s). Lokaal als snelle kopie, en in je
+  // eigen privé-map van het artifact zodat het meegaat naar andere apparaten.
+  const HIST_KEY = "ademcoach-geschiedenis";
+  const OUD_KEY = "ademcoach-stats";
+  const PERIODE_KEY = "ademcoach-periode";
+  const sleutel = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  function dagTerug(n){ const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() - n); return d; }
+  const leegHist = () => ({dagen:{}, basis:{s:0, m:0, reeks:0, laatste:null}, metingen:[]});
+
+  function schoon(h){
+    const out = leegHist();
+    if (!h || typeof h !== "object") return out;
+    if (h.dagen && typeof h.dagen === "object"){
+      Object.keys(h.dagen).sort().forEach(k => {
+        const v = h.dagen[k];
+        if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && typeof v.m === "number" && v.m >= 0){
+          out.dagen[k] = {m: v.m, s: Math.max(0, Math.round(Number(v.s) || 0))};
+        }
+      });
+    }
+    if (h.basis && typeof h.basis === "object"){
+      out.basis.s = Number(h.basis.s) || 0;
+      out.basis.m = Number(h.basis.m) || 0;
+      out.basis.reeks = Number(h.basis.reeks) || 0;
+      out.basis.laatste = typeof h.basis.laatste === "string" ? h.basis.laatste : null;
+    }
+    if (Array.isArray(h.metingen)){
+      const num = v => typeof v === "number" && isFinite(v) ? v : null;
+      out.metingen = h.metingen
+        .filter(m => m && typeof m.d === "string" && typeof m.dur === "number")
+        .map(m => ({d: m.d, p: String(m.p || ""), r: String(m.r || ""), dur: m.dur, coh: num(m.coh), max: num(m.max), hoog: num(m.hoog),
+                    hoogNa: num(m.hoogNa), golf: num(m.golf), hr: num(m.hr), rmssd: num(m.rmssd), st: num(m.st) || 0,
+                    eten: typeof m.eten === "boolean" ? m.eten : null}))
+        .sort((x, y) => x.d < y.d ? -1 : 1)
+        .slice(-200);
+    }
+    return out;
+  }
+  function laadLokaal(){
+    try {
+      const h = JSON.parse(localStorage.getItem(HIST_KEY));
+      if (h) return schoon(h);
+    } catch(e){}
+    if (window.ADEMCOACH_START) return schoon(window.ADEMCOACH_START);   // losse versie: begint met je geschiedenis tot nu toe
+    const h = leegHist();
+    try {   // de vorige versie bewaarde alleen totalen
+      const o = JSON.parse(localStorage.getItem(OUD_KEY));
+      if (o && typeof o.sessies === "number"){
+        h.basis = {s:o.sessies, m:Number(o.minuten) || 0, reeks:Number(o.reeks) || 0, laatste:o.laatste || null};
+      }
+    } catch(e){}
+    return h;
+  }
+  function bewaarLokaal(){ try { localStorage.setItem(HIST_KEY, JSON.stringify(hist)); } catch(e){} }
+  function snoei(h){
+    const grens = sleutel(dagTerug(400));
+    Object.keys(h.dagen).forEach(k => { if (k < grens) delete h.dagen[k]; });
+  }
+  function samenvoegen(lokaal, op){   // per dag het hoogste, zodat niets dubbel telt
+    const out = schoon(op);
+    Object.entries(lokaal.dagen).forEach(([k, v]) => {
+      const w = out.dagen[k];
+      if (!w || v.m > w.m) out.dagen[k] = {m: v.m, s: Math.max(v.s, w ? w.s : 0)};
+    });
+    if (lokaal.basis.s > out.basis.s) out.basis = Object.assign({}, lokaal.basis);
+    out.dagen = schoon(out).dagen;
+    const gezien = new Set(out.metingen.map(m => m.d));
+    out.metingen = out.metingen.concat(lokaal.metingen.filter(m => !gezien.has(m.d)));
+    out.metingen = schoon(out).metingen;
+    return out;
+  }
+
+  let hist = laadLokaal();
+  let histRef = null, histBezig = false, histOpnieuw = false;
+
+  async function schrijfHist(){
+    if (!histRef) return;
+    if (histBezig){ histOpnieuw = true; return; }
+    histBezig = true;
+    try { await histRef.set(JSON.parse(JSON.stringify(hist))); }
+    catch(e){
+      const c = e && e.code;
+      if (c === "invalid_argument" || c === "revoked" || c === "not_granted" || c === "capability_disabled") histRef = null;
+    }
+    histBezig = false;
+    if (histOpnieuw){ histOpnieuw = false; schrijfHist(); }
+  }
+
+  function bewaarSessie(minuten){
+    const k = sleutel(new Date());
+    const d = hist.dagen[k] || {m:0, s:0};
+    hist.dagen[k] = {m: Math.round((d.m + minuten) * 100) / 100, s: d.s + 1};
+    snoei(hist);
+    bewaarLokaal();
+    renderHist(true);
+    schrijfHist();
+  }
+
+  async function koppelOpslag(){
+    if (!window.claude || typeof window.claude.use !== "function") return;
+    let db = null, user = null, id = null, ref = null;
+    try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch(e){ return; }
+    if (!db || !user) return;
+    try { id = await user.id(); } catch(e){}
+    if (!id) return;
+    try { ref = db.doc("data/users/" + id + "/geschiedenis"); } catch(e){ return; }
+
+    let bevestigd = false;
+    const timer = setTimeout(() => {
+      if (!bevestigd) zetNoot("Je opgeslagen geschiedenis is nog niet bereikbaar. Je ziet nu wat dit apparaat heeft bijgehouden.");
+    }, 10000);
+
+    ref.onSnapshot(snap => {
+      if (!bevestigd && snap.metadata.fromCache){
+        if (snap.exists){ hist = samenvoegen(hist, snap.data()); renderHist(false); }
+        return;
+      }
+      if (!bevestigd){
+        bevestigd = true;
+        clearTimeout(timer);
+        zetNoot("");
+        histRef = ref;
+        const samen = snap.exists ? samenvoegen(hist, snap.data()) : hist;
+        const anders = !snap.exists || JSON.stringify(schoon(snap.data())) !== JSON.stringify(samen);
+        hist = samen;
+        bewaarLokaal();
+        renderHist(false);
+        if (anders && (Object.keys(hist.dagen).length || hist.basis.s)) schrijfHist();
+        return;
+      }
+      if (snap.exists && !snap.metadata.hasPendingWrites){
+        hist = schoon(snap.data());
+        bewaarLokaal();
+        renderHist(false);
+      }
+    }, () => {
+      clearTimeout(timer);
+      histRef = null;
+      if (!bevestigd) zetNoot("");
+    });
+  }
+
+  /* ── ademhistorie: grafiek ─────────────────────────── */
+  const hEl = {
+    totaal:$("histTotaal"), totaalLbl:$("histTotaalLbl"),
+    plot:$("plot"), assen:$("assen"), tip:$("tip"), leeg:$("histLeeg"),
+    reeks:$("kReeks"), actief:$("kActief"), gem:$("kGem"),
+    alles:$("histAlles"), noot:$("histNoot"), periode:$("periodeSeg")
+  };
+  const PLOT_H = 128, LABEL_RUIMTE = 18;
+  const DAGNAAM = ["zo","ma","di","wo","do","vr","za"];
+  const DAGVOL = ["zondag","maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag"];
+  const MAAND = ["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
+  let periode = 7;
+  try { if (localStorage.getItem(PERIODE_KEY) === "30") periode = 30; } catch(e){}
+  let actieveKol = null;
+
+  const minTekst = m => m <= 0 ? "0" : m < 1 ? "<1" : String(Math.round(m));
+  function mooiMax(v){
+    const stappen = [5,10,15,20,30,45,60,90,120,180,240];
+    for (const s of stappen) if (v <= s) return s;
+    return Math.ceil(v / 60) * 60;
+  }
+  function zetNoot(t){ hEl.noot.textContent = t; hEl.noot.hidden = !t; }
+  function datumLang(d){
+    if (d.terug === 0) return "Vandaag";
+    if (d.terug === 1) return "Gisteren";
+    return DAGVOL[d.dt.getDay()] + " " + d.dt.getDate() + " " + MAAND[d.dt.getMonth()];
+  }
+  function reeksNu(){
+    const { reeks, laatste } = hist.basis;
+    let n = 0;
+    for (let i = 0; i < 800; i++){
+      const k = sleutel(dagTerug(i));
+      const d = hist.dagen[k];
+      if (d && d.m > 0){
+        if (laatste === k && reeks > 0){ n += reeks; break; }
+        n++;
+        continue;
+      }
+      if (laatste === k && reeks > 0){ n += reeks; break; }
+      if (i === 0) continue;   // vandaag nog niet geademd breekt je reeks niet
+      break;
+    }
+    return n;
+  }
+
+  function renderHist(animeer){
+    const n = periode;
+    const dagen = [];
+    for (let i = n - 1; i >= 0; i--){
+      const dt = dagTerug(i), d = hist.dagen[sleutel(dt)];
+      dagen.push({dt, terug:i, m: d ? d.m : 0, s: d ? d.s : 0});
+    }
+    const totaal = dagen.reduce((a, d) => a + d.m, 0);
+    const actief = dagen.filter(d => d.m > 0).length;
+    const max = mooiMax(Math.max(5, ...dagen.map(d => d.m)));
+    const hoogte = PLOT_H - LABEL_RUIMTE;
+    let piek = -1;
+    dagen.forEach((d, i) => { if (d.m > 0 && (piek < 0 || d.m > dagen[piek].m)) piek = i; });
+
+    hEl.totaal.textContent = minTekst(totaal);
+    hEl.totaalLbl.textContent = (Math.round(totaal) === 1 ? "minuut" : "minuten") + " in de afgelopen " + n + " dagen";
+    hEl.periode.querySelectorAll("button").forEach(b =>
+      b.setAttribute("aria-pressed", String(Number(b.dataset.dagen) === n)));
+
+    verbergTip();
+    hEl.plot.textContent = "";
+    hEl.assen.textContent = "";
+    const staven = [];
+    dagen.forEach((d, i) => {
+      const kol = document.createElement("div");
+      kol.className = "kol";
+      kol.tabIndex = 0;
+      kol.setAttribute("role", "listitem");
+      kol.setAttribute("aria-label", datumLang(d) + ": " + (d.m > 0 ? minTekst(d.m) + " minuten" + (d.s ? ", " + d.s + (d.s === 1 ? " sessie" : " sessies") : "") : "niet geademd"));
+      kol._dag = d;
+
+      const toonWaarde = d.m > 0 && (n === 7 || i === piek || d.terug === 0);
+      if (toonWaarde){
+        const w = document.createElement("span");
+        w.className = "waarde";
+        w.textContent = minTekst(d.m);
+        kol.appendChild(w);
+      }
+      const st = document.createElement("div");
+      st.className = "staaf" + (d.m > 0 ? "" : " leeg");
+      const doel = d.m > 0 ? Math.max(4, d.m / max * hoogte) : 3;
+      st.style.height = (animeer && !reduced ? 0 : doel) + "px";
+      kol.appendChild(st);
+      staven.push([st, doel]);
+      hEl.plot.appendChild(kol);
+
+      const lab = document.createElement("span");
+      if (n === 7 || (n - 1 - i) % 7 === 0){
+        lab.textContent = d.terug === 0 ? "vandaag" : n === 7 ? DAGNAAM[d.dt.getDay()] : d.dt.getDate() + " " + MAAND[d.dt.getMonth()];
+      }
+      if (d.terug === 0) lab.className = "nu";
+      hEl.assen.appendChild(lab);
+    });
+
+    if (animeer && !reduced){
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        staven.forEach(([st, doel], i) => {
+          st.style.transitionDelay = (i * (n === 7 ? 40 : 12)) + "ms";
+          st.style.height = doel + "px";
+        });
+      }));
+    }
+
+    const gem = totaal / n;
+    if (gem > 0){
+      const lijn = document.createElement("div");
+      lijn.className = "gemlijn";
+      lijn.style.bottom = (gem / max * hoogte) + "px";
+      hEl.plot.appendChild(lijn);
+    }
+    hEl.leeg.hidden = totaal > 0;
+
+    hEl.reeks.textContent = reeksNu();
+    hEl.actief.textContent = actief + "/" + n;
+    hEl.gem.textContent = minTekst(gem) + " min";
+
+    const totS = hist.basis.s + Object.values(hist.dagen).reduce((a, d) => a + d.s, 0);
+    const totM = hist.basis.m + Object.values(hist.dagen).reduce((a, d) => a + d.m, 0);
+    hEl.alles.textContent = "Sinds je begon: " + totS + (totS === 1 ? " sessie" : " sessies") + " en " + Math.round(totM) + " minuten.";
+    hEl.alles.hidden = !totS;
+    if (bandPaneelKlaar) renderBand();
+  }
+
+  function toonTip(kol){
+    if (!kol || !kol._dag) return;
+    if (actieveKol) actieveKol.classList.remove("open");
+    actieveKol = kol;
+    kol.classList.add("open");
+    const d = kol._dag;
+    const b = document.createElement("b");
+    b.textContent = d.m > 0 ? minTekst(d.m) + " min" : "Niet geademd";
+    const s = document.createElement("span");
+    s.textContent = datumLang(d) + (d.s ? " · " + d.s + (d.s === 1 ? " sessie" : " sessies") : "");
+    hEl.tip.replaceChildren(b, s);
+    hEl.tip.hidden = false;
+    const g = hEl.plot.getBoundingClientRect(), r = kol.getBoundingClientRect();
+    const tw = hEl.tip.offsetWidth;
+    const x = Math.max(0, Math.min(g.width - tw, r.left - g.left + r.width / 2 - tw / 2));
+    hEl.tip.style.left = x + "px";
+  }
+  function verbergTip(){
+    hEl.tip.hidden = true;
+    if (actieveKol) actieveKol.classList.remove("open");
+    actieveKol = null;
+  }
+
+  hEl.plot.addEventListener("pointerover", e => {
+    if (e.pointerType === "mouse") toonTip(e.target.closest(".kol"));
+  });
+  hEl.plot.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") verbergTip(); });
+  hEl.plot.addEventListener("click", e => toonTip(e.target.closest(".kol")));
+  hEl.plot.addEventListener("focusin", e => toonTip(e.target.closest(".kol")));
+  hEl.plot.addEventListener("focusout", e => { if (!hEl.plot.contains(e.relatedTarget)) verbergTip(); });
+  document.addEventListener("pointerdown", e => { if (actieveKol && !hEl.plot.contains(e.target)) verbergTip(); });
+
+  hEl.periode.querySelectorAll("button").forEach(b => {
+    b.addEventListener("click", () => {
+      periode = Number(b.dataset.dagen) === 30 ? 30 : 7;
+      try { localStorage.setItem(PERIODE_KEY, String(periode)); } catch(e){}
+      renderHist(true);
+    });
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && !el.home.hidden) renderHist(false);
+  });
+
+  renderHist(true);
+  koppelOpslag();
+
+  /* ── patroonkaarten ────────────────────────────────── */
+  Object.entries(PATRONEN).forEach(([key, p]) => {
+    const kaart = document.createElement("div");
+    kaart.className = "goal" + (key === patroonKey ? " active" : "");
+    kaart.dataset.key = key;
+    kaart.setAttribute("role", "radio");
+    kaart.setAttribute("aria-checked", key === patroonKey ? "true" : "false");
+    kaart.tabIndex = 0;
+    kaart.innerHTML = '<div class="glyph" aria-hidden="true">' + GLYPH[p.anim] + '</div>'
+      + '<div class="g-name">' + p.naam + '</div>'
+      + '<div class="g-doel">' + p.doel + '</div>'
+      + '<div class="g-voet">'
+      + (p.varianten
+          ? '<span class="ritme-keuze" role="group" aria-label="Ritme">'
+            + p.varianten.map((v, i) => '<button type="button" class="ritme" data-var="' + i + '" aria-pressed="' + (i === 0) + '" aria-label="' + v.ritme + '">' + v.kort + '</button>').join("")
+            + '</span>'
+          : '<span class="ritme">' + p.ritme + '</span>')
+      + '<button class="g-uitleg" type="button">Hoe werkt dit?</button></div>';
+    kaart.addEventListener("click", e => {
+      if (e.target.closest(".g-uitleg")){ openUitleg(key); return; }
+      const v = e.target.closest("[data-var]");
+      if (v) zetVariant(Number(v.dataset.var));
+      kiesPatroon(key);
+    });
+    kaart.addEventListener("keydown", e => {
+      if (e.target !== kaart) return;
+      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); kiesPatroon(key); }
+    });
+    el.goals.appendChild(kaart);
+  });
+  el.goals.setAttribute("role", "radiogroup");
+  el.goals.setAttribute("aria-labelledby", "doelLabel");
+
+  function kiesPatroon(key){
+    patroonKey = key;
+    el.goals.querySelectorAll(".goal").forEach(g => {
+      const aan = g.dataset.key === key;
+      g.classList.toggle("active", aan);
+      g.setAttribute("aria-checked", aan ? "true" : "false");
+    });
+    const p = PATRONEN[key];
+    el.infoTitel.textContent = p.naam;
+    el.infoTekst.textContent = p.uitleg;
+  }
+
+  // Balans & HRV heeft twee ritmes: 4,5 in en 5,5 uit, of 5 in en 7 uit
+  const VARIANT_KEY = "ademcoach-balans-ritme";
+  function zetVariant(i){
+    const p = PATRONEN.coherent;
+    const v = p.varianten[i] || p.varianten[0];
+    p.variant = p.varianten.indexOf(v);
+    p.ritme = v.ritme;
+    p.fases = [{lbl:"Adem in", dur:v.in, type:"in"}, {lbl:"Adem uit", dur:v.uit, type:"out"}];
+    p.feiten = v.feiten;
+    el.goals.querySelectorAll('.goal[data-key="coherent"] button.ritme').forEach(b =>
+      b.setAttribute("aria-pressed", String(Number(b.dataset.var) === p.variant)));
+    try { localStorage.setItem(VARIANT_KEY, String(p.variant)); } catch(e){}
+  }
+  let bewaardeVariant = 0;
+  try { bewaardeVariant = Number(localStorage.getItem(VARIANT_KEY)) || 0; } catch(e){}
+  zetVariant(bewaardeVariant);
+  kiesPatroon(patroonKey);
+
+  el.duurSeg.querySelectorAll("button").forEach(b => {
+    b.addEventListener("click", () => {
+      duurMin = parseInt(b.dataset.min, 10);
+      el.duurSeg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    });
+  });
+
+  /* ── geluid en trilling ────────────────────────────── */
+  function zorgAudio(){
+    try {
+      if (!audioCtx){
+        const AC = window.AudioContext || window.webkitAudioContext;
+        // "playback" geeft de audio een ruimere buffer, zodat drukte op het scherm geen gekraak veroorzaakt
+        if (AC){
+          try { audioCtx = new AC({latencyHint: "playback"}); }
+          catch(e){ audioCtx = new AC(); }
+        }
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    } catch(e){ audioCtx = null; }
+  }
+  function blip(freq, dur, vol){
+    if (!el.geluid.checked || !audioCtx) return;
+    const t = audioCtx.currentTime + 0.03;   // net in de toekomst plannen voorkomt een tikje bij de start
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = "sine";
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.onended = () => { try { o.disconnect(); g.disconnect(); } catch(e){} };
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+  function tril(patroon){
+    if (!el.tril.checked || !navigator.vibrate) return;
+    try { navigator.vibrate(patroon); } catch(e){}
+  }
+  function faseCue(type){
+    blip(392, 0.55, 0.0625);   // elke wissel: hetzelfde duidelijke belletje, boven en onder
+    tril(40);
+  }
+  function eindCue(){
+    blip(392, 0.6, 0.05);
+    setTimeout(() => blip(330, 0.6, 0.05), 350);
+    setTimeout(() => blip(494, 1.2, 0.045), 700);
+    tril([60, 80, 60]);
+  }
+
+  /* ── borstband: live hartslag via Bluetooth (bv. Coospo H808S) ── */
+  // Parser, storingsfilter en coherence komen uit je Resonantie Ademhaling app.
+  // Bluetooth werkt alleen in Chrome of Edge, op een pagina via https of localhost, niet binnen Claude.
+  function parseHRM(dv){
+    const flags = dv.getUint8(0);
+    let i = 1, hr;
+    if (flags & 0x01){ hr = dv.getUint16(i, true); i += 2; } else { hr = dv.getUint8(i); i += 1; }
+    const contact = (flags & 0x04) ? !!(flags & 0x02) : null;
+    if (flags & 0x08) i += 2;   // verbruikte energie, niet nodig
+    const rr = [];
+    if (flags & 0x10){ while (i + 1 < dv.byteLength){ rr.push(dv.getUint16(i, true) * 1000 / 1024); i += 2; } }
+    return {hr, rr, contact};
+  }
+  // storing: buiten 300 tot 2000 ms, of meer dan 25% verschil met de vorige goede slag
+  function maakStoringsfilter(){
+    let vorige = null, reeks = 0;
+    return rr => {
+      if (rr < 300 || rr > 2000){ reeks++; return true; }
+      if (vorige !== null && Math.abs(rr - vorige) / vorige > 0.25 && reeks < 4){ reeks++; return true; }
+      reeks = 0; vorige = rr;
+      return false;
+    };
+  }
+  function herbemonster(slagen, t0, t1, fs){
+    const x = [], dt = 1000 / fs;
+    let j = 0;
+    for (let t = t0; t <= t1; t += dt){
+      while (j < slagen.length - 2 && slagen[j + 1].t < t) j++;
+      const a = slagen[j], b = slagen[j + 1] || a;
+      x.push(t <= a.t ? a.hr : t >= b.t ? b.hr : a.hr + (b.hr - a.hr) * (t - a.t) / (b.t - a.t));
+    }
+    return x;
+  }
+  function hartSpectrum(y, fs){
+    const n = y.length;
+    let sx = 0, sy = 0, sxx = 0, sxy = 0;
+    for (let i = 0; i < n; i++){ sx += i; sy += y[i]; sxx += i * i; sxy += i * y[i]; }
+    const b = (n * sxy - sx * sy) / ((n * sxx - sx * sx) || 1), a = (sy - b * sx) / n;
+    let w2 = 0;
+    const x = y.map((v, i) => { const w = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (n - 1)); w2 += w * w; return (v - a - b * i) * w; });
+    const f = [], P = [];
+    for (let fr = 0.01; fr <= 0.4 + 1e-9; fr += 0.0025){
+      let re = 0, im = 0;
+      const k = 2 * Math.PI * fr / fs;
+      for (let i = 0; i < n; i++){ re += x[i] * Math.cos(k * i); im -= x[i] * Math.sin(k * i); }
+      f.push(fr); P.push(2 * (re * re + im * im) / (fs * w2));
+    }
+    return {f, P};
+  }
+  // coherence: welk deel van alle beweging in je hartslag in één regelmatige golf zit (0 tot 100%)
+  function coherence(slagen, tNu){
+    const v = [];
+    for (let i = slagen.length - 1; i >= 0; i--){
+      const s = slagen[i];
+      if (s.t < tNu - 62000) break;
+      if (!s.art) v.push({t: s.t - s.rr / 2, hr: s.hr});
+    }
+    v.reverse();
+    if (v.length < 30 || v[0].t > tNu - 45000) return null;
+    const x = herbemonster(v, Math.max(v[0].t, tNu - 60000), v[v.length - 1].t, 4);
+    if (x.length < 160) return null;
+    const sp = hartSpectrum(x, 4);
+    let pk = 0, pi = -1, tot = 0;
+    sp.f.forEach((f, i) => { tot += sp.P[i]; if (f >= 0.04 && f <= 0.26 && sp.P[i] > pk){ pk = sp.P[i]; pi = i; } });
+    if (pi < 0 || tot <= 0) return null;
+    let piek = 0;
+    sp.f.forEach((f, i) => { if (Math.abs(f - sp.f[pi]) <= 0.03) piek += sp.P[i]; });
+    return 100 * piek / tot;
+  }
+
+  const band = {device: null, verbonden: false, slagen: [], laatsteT: null, filter: maakStoringsfilter(),
+                hr: null, contact: null, cohT: 0, som: 0, n: 0, reeks: []};
+  const bEl = {punt: $("bandPunt"), status: $("bandStatus"), btn: $("bandBtn"), alle: $("bandAlle"), melding: $("bandMelding"),
+               live: $("bandLive"), hr: $("bandHr"), coh: $("bandCoh"), cohLbl: $("bandCohLbl"), cv: $("bandCanvas")};
+  const lctx = bEl.cv.getContext("2d");
+  let lw = 0, lh = 0;
+  window.addEventListener("resize", () => { lw = 0; });
+
+  function bandMelding(tekst, fout){
+    bEl.melding.textContent = tekst || "";
+    bEl.melding.hidden = !tekst;
+    bEl.melding.classList.toggle("fout", !!fout);
+  }
+  function bandUI(){
+    const naam = band.device && band.device.name ? band.device.name : "band";
+    bEl.punt.classList.toggle("aan", band.verbonden);
+    bEl.status.textContent = band.verbonden
+      ? naam + (band.hr ? " · " + Math.round(band.hr) + " slagen/min" : " · verbonden")
+      : "niet verbonden";
+    bEl.btn.textContent = band.verbonden ? "Ontkoppel" : "Verbind";
+    bEl.btn.classList.toggle("aan", band.verbonden);
+    bEl.alle.hidden = band.verbonden;
+    bEl.live.hidden = !band.verbonden;
+    el.sessie.classList.toggle("met-band", band.verbonden);
+  }
+
+  async function verbindBand(alles){
+    if (!navigator.bluetooth){
+      bandMelding("Deze browser kan geen Bluetooth. Open de Ademcoach via webvolders-ai.github.io/ademcoach in Chrome of Edge, op je laptop of een Android-telefoon.", true);
+      return;
+    }
+    try {
+      bandMelding("Kies je band in het venster dat opent, iets als H808S. Sluit eerst andere apps die met de band verbinden, zoals de Coospo app.");
+      band.device = await navigator.bluetooth.requestDevice(alles
+        ? {acceptAllDevices: true, optionalServices: ["heart_rate"]}
+        : {filters: [{services: ["heart_rate"]}]});
+      band.device.addEventListener("gattserverdisconnected", bandWeg);
+      await bandGatt();
+      bandMelding("");
+    } catch(e){
+      band.device = null;
+      band.verbonden = false;
+      const m = (e && e.message) || "";
+      if ((e && e.name === "SecurityError") || /permission|policy|disallowed|not allowed/i.test(m)){
+        bandMelding("Bluetooth is hier geblokkeerd: binnen Claude mag een pagina geen apparaten koppelen. Open de Ademcoach via webvolders-ai.github.io/ademcoach in Chrome.", true);
+      } else if (e && e.name === "NotFoundError" && /adapter/i.test(m)){
+        bandMelding("Bluetooth staat uit, of dit apparaat heeft geen Bluetooth.", true);
+      } else if (e && e.name === "NotFoundError"){
+        bandMelding("Geen band gekozen. Zie je hem niet in de lijst? Maak de strookjes nat, dan gaat het kastje aan.");
+      } else {
+        bandMelding("Verbinden mislukt: " + m, true);
+      }
+      bandUI();
+    }
+  }
+
+  const opBandData = e => bandPakket(parseHRM(e.target.value));
+  async function bandGatt(){
+    const server = await band.device.gatt.connect();
+    const svc = await server.getPrimaryService("heart_rate");
+    const ch = await svc.getCharacteristic("heart_rate_measurement");
+    ch.removeEventListener("characteristicvaluechanged", opBandData);   // geen dubbele slagen na opnieuw verbinden
+    ch.addEventListener("characteristicvaluechanged", opBandData);
+    await ch.startNotifications();
+    band.verbonden = true;
+    band.filter = maakStoringsfilter();
+    band.laatsteT = null;
+    bandUI();
+  }
+  async function bandWeg(){
+    if (!band.device) return;
+    band.verbonden = false;
+    bandUI();
+    bandMelding("Verbinding met de band kwijt, opnieuw proberen...");
+    for (let i = 0; i < 5 && band.device; i++){
+      try { await bandGatt(); bandMelding(""); return; }
+      catch(e){ await new Promise(r => setTimeout(r, 2000)); }
+    }
+    if (band.device) bandMelding("Verbinding met de band verbroken. Verbind opnieuw.", true);
+    band.device = null;
+    bandUI();
+  }
+  function ontkoppelBand(){
+    const d = band.device;
+    band.device = null;
+    band.verbonden = false;
+    try { if (d && d.gatt.connected) d.gatt.disconnect(); } catch(e){}
+    bandMelding("");
+    bandUI();
+  }
+  function bandPakket(p){
+    const nu = performance.now();
+    band.contact = p.contact;
+    if (p.hr) band.hr = p.hr;
+    if (p.rr.length){
+      const totaal = p.rr.reduce((a, b) => a + b, 0);
+      if (band.laatsteT === null || Math.abs(band.laatsteT + totaal - nu) > 3000) band.laatsteT = nu - totaal;
+      for (const rr of p.rr){
+        band.laatsteT += rr;
+        band.slagen.push({t: band.laatsteT, rr, hr: 60000 / rr, art: band.filter(rr)});
+      }
+      while (band.slagen.length && band.slagen[0].t < nu - 2700000) band.slagen.shift();   // 45 minuten bewaren
+    }
+    if (!running) bandUI();
+  }
+  bEl.btn.addEventListener("click", () => band.verbonden ? ontkoppelBand() : verbindBand(false));
+  bEl.alle.addEventListener("click", () => verbindBand(true));
+
+  // tijdens de sessie: hartslag, coherence en een grafiekje van de laatste minuut
+  function bandLive(now){
+    if (!band.verbonden) return;
+    if (now - band.cohT > 1000){
+      band.cohT = now;
+      bEl.hr.textContent = band.hr ? Math.round(band.hr) : "--";
+      const c = coherence(band.slagen, now);
+      if (band.contact === false){
+        bEl.coh.textContent = "--";
+        bEl.cohLbl.textContent = "geen huidcontact, maak de band nat";
+      } else if (c === null){
+        bEl.coh.textContent = "--";
+        bEl.cohLbl.textContent = "coherence, na 45 s";
+      } else {
+        bEl.coh.textContent = Math.round(c) + "%";
+        bEl.cohLbl.textContent = "coherence, " + (c >= 80 ? "hoog" : c >= 55 ? "midden" : "laag");
+        if (begonnen) band.reeks.push({t: now - sessieStart, c});
+        if (begonnen && now - sessieStart > 60000){ band.som += c; band.n++; }
+      }
+    }
+    tekenBandLive(now);
+  }
+  function tekenBandLive(now){
+    if (!lw || !lh) [lw, lh] = maat(bEl.cv, lctx);
+    if (!lw || !lh) return;
+    const g = lctx, w = lw, h = lh, span = 60000, t0 = now - span;
+    g.clearRect(0, 0, w, h);
+    // je ademritme als zacht oranje vlak: hoog is ingeademd
+    g.beginPath();
+    g.moveTo(0, h);
+    for (let x = 0; x <= w; x += 3){
+      const tt = t0 + x / w * span;
+      const p = begonnen && tt >= sessieStart ? cyclusPos(patroonKey, (tt - sessieStart) / 1000).pos : 0;
+      g.lineTo(x, h - p * h * 0.8);
+    }
+    g.lineTo(w, h);
+    g.closePath();
+    g.fillStyle = oranje(0.16);
+    g.fill();
+    const ok = band.slagen.filter(s => !s.art && s.t > t0 - 2000);
+    if (ok.length < 2){
+      g.fillStyle = rgba(T.ink, 0.55);
+      g.font = "700 12px 'Nunito Sans', system-ui, sans-serif";
+      g.textAlign = "center";
+      g.fillText("Wachten op je hartslag...", w / 2, h / 2);
+      g.textAlign = "left";
+      return;
+    }
+    const lo = Math.min(...ok.map(s => s.hr)) - 3, hi = Math.max(...ok.map(s => s.hr)) + 3;
+    const X = t => (t - t0) / span * w, Y = v => h - 6 - (v - lo) / (hi - lo) * (h - 12);
+    g.beginPath();
+    ok.forEach((s, i) => i ? g.lineTo(X(s.t), Y(s.hr)) : g.moveTo(X(s.t), Y(s.hr)));
+    g.strokeStyle = rgba(T.ink, 0.9);
+    g.lineWidth = 2.4;
+    g.lineJoin = "round";
+    g.lineCap = "round";
+    g.stroke();
+    const l = ok[ok.length - 1];
+    g.beginPath();
+    g.arc(X(l.t), Y(l.hr), 4, 0, Math.PI * 2);
+    g.fillStyle = rgba(T.ink, 1);
+    g.fill();
+  }
+
+  /* ── metingen met de borstband: per sessie de belangrijkste markers ── */
+  // coh: gemiddelde coherence vanaf minuut 1 · max: hoogste coherence · hoog: % van de tijd boven 80
+  // hoogNa: seconden tot je 10 s aaneen boven 80% zat · golf: hoeveel je hartslag per ademhaling op en neer ging
+  // hr en rmssd: hartslag en HRV over de sessie · st: % storing · eten: false = nuchter
+  function bandMeting(eind){
+    if (!begonnen) return null;
+    const t0 = sessieStart, dur = (eind - t0) / 1000;
+    if (dur < 60) return null;
+    const alle = band.slagen.filter(s => s.t >= t0 && s.t <= eind);
+    if (alle.length < 60) return null;
+    const ok = alle.filter(s => !s.art);
+    if (ok.length < 50) return null;
+    const gem = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const hr = 60000 / gem(ok.map(s => s.rr));
+    let sq = 0, nq = 0;
+    for (let i = 1; i < ok.length; i++){ const d = ok[i].rr - ok[i - 1].rr; if (Math.abs(d) < 250){ sq += d * d; nq++; } }
+    // golf: per volledige ademcyclus na de eerste minuut het verschil tussen hoogste en laagste hartslag
+    const Tc = PATRONEN[patroonKey].fases.reduce((s, f) => s + f.dur, 0) * 1000;
+    const pts = ok.map(s => ({t: s.t - s.rr / 2, hr: s.hr}));
+    const amps = [];
+    for (let c0 = t0 + Math.ceil(60000 / Tc) * Tc; c0 + Tc <= eind; c0 += Tc){
+      const inC = pts.filter(p => p.t >= c0 - 2000 && p.t <= c0 + Tc + 2000);
+      if (inC.length < 4) continue;
+      const x = herbemonster(inC, c0, c0 + Tc, 4);
+      amps.push(Math.max(...x) - Math.min(...x));
+    }
+    const r = band.reeks, na = r.filter(x => x.t >= 60000), vroeg = r.filter(x => x.t >= 45000);
+    let hoogNa = null;
+    for (let i = 0; i < vroeg.length; i++){
+      if (vroeg[i].c < 80) continue;
+      const blok = vroeg.filter(x => x.t >= vroeg[i].t && x.t < vroeg[i].t + 10000);
+      if (blok.length >= 8 && blok.every(x => x.c >= 80)){ hoogNa = Math.round(vroeg[i].t / 1000); break; }
+    }
+    const rond = (v, d) => v === null ? null : Math.round(v * d) / d;
+    return {
+      d: new Date().toISOString(), p: patroonKey, r: PATRONEN[patroonKey].ritme, dur: Math.round(dur),
+      coh: na.length >= 5 ? Math.round(gem(na.map(x => x.c))) : null,
+      max: vroeg.length ? Math.round(Math.max(...vroeg.map(x => x.c))) : null,
+      hoog: na.length >= 5 ? Math.round(100 * na.filter(x => x.c >= 80).length / na.length) : null,
+      hoogNa,
+      golf: amps.length >= 3 ? rond(gem(amps), 10) : null,
+      hr: Math.round(hr),
+      rmssd: nq ? Math.round(Math.sqrt(sq / nq)) : null,
+      st: rond(100 * (alle.length - ok.length) / alle.length, 10),
+      eten: gegetenNu
+    };
+  }
+  function voegMetingToe(eind){
+    const m = bandMeting(eind);
+    if (!m) return null;
+    hist.metingen.push(m);
+    if (hist.metingen.length > 200) hist.metingen = hist.metingen.slice(-200);
+    return m;
+  }
+
+  /* ── vraag: al gegeten? (alleen met borstband, alleen voor 12:00) ── */
+  const ETEN_KEY = "ademcoach-gegeten";
+  let gegetenNu = null;
+  const etenLaag = $("etenVraag");
+  function startMetVraag(){
+    gegetenNu = null;
+    const nu = new Date();
+    if (!band.verbonden){ start(); return; }
+    if (nu.getHours() >= 12){ gegetenNu = true; start(); return; }
+    let al = null;
+    try { al = localStorage.getItem(ETEN_KEY); } catch(e){}
+    if (al === sleutel(nu)){ gegetenNu = true; start(); return; }   // vanochtend al "ja" gezegd
+    etenLaag.hidden = false;
+    $("etenJa").focus({preventScroll: true});
+  }
+  function beantwoordEten(ja){
+    gegetenNu = ja;
+    if (ja){ try { localStorage.setItem(ETEN_KEY, sleutel(new Date())); } catch(e){} }
+    etenLaag.hidden = true;
+    start();
+  }
+  $("etenJa").addEventListener("click", () => beantwoordEten(true));
+  $("etenNee").addEventListener("click", () => beantwoordEten(false));
+  etenLaag.addEventListener("keydown", e => { if (e.key === "Escape"){ e.stopPropagation(); etenLaag.hidden = true; el.start.focus(); } });
+
+  /* ── overzicht van je metingen in de zijbalk ── */
+  const mEl = {leeg: $("bandLeeg"), inhoud: $("bandInhoud"), coh: $("bkCoh"), hoog: $("bkHoog"), golf: $("bkGolf"),
+               trend: $("bandTrend"), lijst: $("metLijst"), meer: $("metMeer"), cv: $("cohCanvas")};
+  const mctx = mEl.cv.getContext("2d");
+  let metAlles = false;
+  mEl.meer.addEventListener("click", () => { metAlles = !metAlles; renderBand(); });
+  const tijdTekst = s => s === null || s === undefined ? "--" : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  const komma = v => String(v).replace(".", ",");
+  const gemOf = (lijst, k) => { const v = lijst.map(m => m[k]).filter(x => typeof x === "number"); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const mediaan = (lijst, k) => { const v = lijst.map(m => m[k]).filter(x => typeof x === "number").sort((a, b) => a - b); return v.length ? v[Math.floor((v.length - 1) / 2)] : null; };
+
+  function renderBand(){
+    const ms = hist.metingen || [];
+    mEl.leeg.hidden = ms.length > 0;
+    mEl.inhoud.hidden = ms.length === 0;
+    if (!ms.length) return;
+    const laatste = ms.slice(-7), ervoor = ms.slice(-14, -7);
+    const c = gemOf(laatste, "coh"), h = mediaan(laatste, "hoogNa"), g = gemOf(laatste, "golf");
+    mEl.coh.textContent = c === null ? "--" : Math.round(c) + "%";
+    mEl.hoog.textContent = h === null ? "--" : tijdTekst(h);
+    mEl.golf.textContent = g === null ? "--" : komma(g.toFixed(1));
+    // vooruitgang: je laatste 7 sessies tegen de 7 daarvoor
+    if (ervoor.length >= 3){
+      const delen = [];
+      const c2 = gemOf(ervoor, "coh"), h2 = mediaan(ervoor, "hoogNa"), g2 = gemOf(ervoor, "golf");
+      if (c !== null && c2 !== null){ const d = Math.round(c - c2); delen.push("coherence " + (d >= 0 ? "+" : "") + d); }
+      if (h !== null && h2 !== null){ const d = Math.round(h - h2); delen.push(Math.abs(d) < 5 ? "even snel hoog" : (d < 0 ? Math.abs(d) + " s sneller hoog" : d + " s later hoog")); }
+      if (g !== null && g2 !== null){ const d = g - g2; delen.push("golf " + (d >= 0 ? "+" : "") + komma(d.toFixed(1))); }
+      mEl.trend.textContent = delen.length ? "Tegen je " + ervoor.length + " sessies daarvoor: " + delen.join(", ") + "." : "";
+      mEl.trend.hidden = !delen.length;
+    } else {
+      mEl.trend.textContent = "Na 10 sessies zie je hier of je vooruitgaat.";
+      mEl.trend.hidden = false;
+    }
+    // lijst, nieuwste eerst
+    const toon = ms.slice().reverse().slice(0, metAlles ? 30 : 4);
+    mEl.lijst.textContent = "";
+    toon.forEach(m => {
+      const li = document.createElement("li");
+      const dt = new Date(m.d);
+      const kop = document.createElement("div");
+      kop.className = "met-kop";
+      const naam = PATRONEN[m.p] ? PATRONEN[m.p].naam : m.p;
+      kop.textContent = DAGNAAM[dt.getDay()] + " " + dt.getDate() + " " + MAAND[dt.getMonth()] + " " + String(dt.getHours()).padStart(2, "0") + ":" + String(dt.getMinutes()).padStart(2, "0")
+        + " · " + naam + " · " + Math.round(m.dur / 60) + " min" + (m.eten === false ? " · nuchter" : "");
+      const chips = document.createElement("div");
+      chips.className = "chips";
+      const chip = (t, hoofd) => { const s = document.createElement("span"); s.className = "chip" + (hoofd ? " hoofd" : ""); s.textContent = t; chips.appendChild(s); };
+      chip("coherence " + (m.coh === null ? "--" : m.coh + "%") + (m.max !== null ? " · max " + m.max + "%" : ""), true);
+      chip(m.hoogNa === null ? "niet hoog geweest" : "hoog na " + tijdTekst(m.hoogNa));
+      if (m.hoog !== null) chip(m.hoog + "% van de tijd hoog");
+      if (m.golf !== null) chip("golf " + komma(m.golf));
+      chip("hartslag " + m.hr + (m.rmssd !== null ? " · RMSSD " + m.rmssd : ""));
+      if (m.st > 5) chip("storing " + komma(m.st) + "%");
+      li.append(kop, chips);
+      mEl.lijst.appendChild(li);
+    });
+    mEl.meer.hidden = ms.length <= 4;
+    mEl.meer.textContent = metAlles ? "Toon minder" : "Toon alle " + Math.min(ms.length, 30) + " sessies";
+    tekenCohTrend(ms);
+  }
+
+  // gemiddelde coherence per sessie, laatste 20, met de grens voor hoog op 80%
+  function tekenCohTrend(ms){
+    const [w, h] = maat(mEl.cv, mctx);
+    if (!w) return;
+    const g = mctx, pts = ms.slice(-20).filter(m => m.coh !== null);
+    g.clearRect(0, 0, w, h);
+    const L = 38, R = 8, top = 8, bot = 8;
+    const Y = v => top + (100 - v) / 100 * (h - top - bot);
+    g.font = "700 10px 'Nunito Sans', system-ui, sans-serif";
+    g.fillStyle = rgba(T.ink, 0.5);
+    g.textAlign = "right";
+    [0, 50, 100].forEach(v => {
+      g.fillText(v + "%", L - 6, Y(v) + 3);
+      g.strokeStyle = rgba(T.ink, 0.07); g.lineWidth = 1;
+      g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(w - R, Y(v)); g.stroke();
+    });
+    g.setLineDash([4, 4]);
+    g.strokeStyle = rgba(T.ink, 0.4);
+    g.beginPath(); g.moveTo(L, Y(80)); g.lineTo(w - R, Y(80)); g.stroke();
+    g.setLineDash([]);
+    g.fillText("80%", L - 6, Y(80) + 3);
+    g.textAlign = "left";
+    if (!pts.length) return;
+    const X = i => pts.length === 1 ? (L + w - R) / 2 : L + 6 + i * (w - R - L - 12) / (pts.length - 1);
+    g.strokeStyle = rgba(T.accent, 1);
+    g.lineWidth = 2;
+    g.lineJoin = "round";
+    g.beginPath();
+    pts.forEach((m, i) => i ? g.lineTo(X(i), Y(m.coh)) : g.moveTo(X(i), Y(m.coh)));
+    g.stroke();
+    pts.forEach((m, i) => {
+      const last = i === pts.length - 1;
+      g.beginPath();
+      g.arc(X(i), Y(m.coh), last ? 5 : 4, 0, Math.PI * 2);
+      g.fillStyle = last ? rgba(T.accent, 1) : rgba(T.surface, 1);
+      g.fill();
+      g.strokeStyle = rgba(T.accent, 1);
+      g.lineWidth = 2;
+      g.stroke();
+    });
+  }
+  window.addEventListener("resize", () => { if (!el.home.hidden && (hist.metingen || []).length) tekenCohTrend(hist.metingen); });
+
+  // alles kopiëren als tekst, zodat je het in een chat met Claude kunt plakken voor een analyse
+  function exportTekst(){
+    const uitleg = "Ademcoach-export van " + new Date().toLocaleString("nl-NL") + ". Analyseer mijn ademsessies. "
+      + "Velden per meting: d = datum en tijd (UTC), p = patroon, r = ritme, dur = duur in seconden, "
+      + "coh = gemiddelde coherence vanaf minuut 1 (%), max = hoogste coherence (%), hoog = deel van de tijd boven 80% coherence (%), "
+      + "hoogNa = seconden tot 10 s aaneen boven 80% (kan niet onder ongeveer 45), "
+      + "golf = gemiddeld verschil tussen hoogste en laagste hartslag per ademhaling (slagen/min), hr = gemiddelde hartslag, "
+      + "rmssd = RMSSD tijdens de oefening (ms), st = storing (%), eten = false betekent nuchter, true gegeten, null onbekend. "
+      + "dagen = minuten (m) en sessies (s) per dag, ook sessies zonder band.";
+    return uitleg + "\n\n" + JSON.stringify({metingen: hist.metingen, dagen: hist.dagen});
+  }
+  $("exportBtn").addEventListener("click", () => {
+    const tekst = exportTekst(), veld = $("exportVeld"), noot = $("exportNoot");
+    const toonVeld = () => {
+      veld.value = tekst;
+      veld.hidden = false;
+      veld.focus();
+      veld.select();
+      noot.textContent = "Kopiëren lukte niet vanzelf. De tekst hieronder is geselecteerd: kopieer hem met Ctrl+C en plak hem in een chat met Claude.";
+      noot.hidden = false;
+    };
+    try {
+      navigator.clipboard.writeText(tekst).then(() => {
+        veld.hidden = true;
+        noot.textContent = "Gekopieerd: " + hist.metingen.length + " metingen. Plak ze in een chat met Claude en vraag om een analyse.";
+        noot.hidden = false;
+      }, toonVeld);
+    } catch(e){ toonVeld(); }
+  });
+  var bandPaneelKlaar = true;   // var: renderHist draait al bij het laden, voor dit blok bestaat
+  setTimeout(renderBand, 0);   // pas tekenen als het hele script geladen is
+  const cohTekst = () => band.n >= 5 ? " · coherence " + Math.round(band.som / band.n) + "%" : "";
+
+  /* ── aftel-tikjes: tik, tik, bel ── */
+  // In de laatste 2 seconden van elke fase twee zachte tikjes, zodat je met je ogen dicht
+  // hoort dat het einde eraan komt. Ze worden op de audioklok gepland, dus ze vallen precies goed.
+  let tikNodes = [];
+  function tikje(t){
+    const o = audioCtx.createOscillator();
+    o.type = "sine";
+    o.frequency.value = 1000;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.04, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    o.connect(g).connect(audioCtx.destination);
+    o.onended = () => {
+      try { o.disconnect(); g.disconnect(); } catch(e){}
+      tikNodes = tikNodes.filter(n => n !== o);
+    };
+    o.start(t);
+    o.stop(t + 0.12);
+    tikNodes.push(o);
+  }
+  function planTikjes(f, alVerstreken){
+    if (!audioCtx || !(el.geluid.checked || tglAdemtoon.checked)) return;
+    const nu = audioCtx.currentTime;
+    const eind = nu + 0.03 + (f.dur - alVerstreken);   // zelfde voorsprong als de bel
+    [2, 1].forEach(s => { const t = eind - s; if (t > nu + 0.02) tikje(t); });
+  }
+  function stopTikjes(){
+    tikNodes.forEach(o => { try { o.stop(); } catch(e){} });
+    tikNodes = [];
+  }
+
+  /* ── ademtoon: één warme noot per fase, zoals de meeste ademapps ── */
+  // Inademen: een zachte, hogere noot (E4). Uitademen: dezelfde klank een kwint lager (A3).
+  // Elke noot blijft de hele fase klinken en sterft in de laatste seconde weg, zodat je hoort dat het einde nadert.
+  // Vasthouden: stilte. Geen glijdende tonen, geen doorlopend geluid, geen bel.
+  const ADEMTOON_KEY = "ademcoach-ademtoon";
+  const tglAdemtoon = $("tglAdemtoon");
+  try { tglAdemtoon.checked = localStorage.getItem(ADEMTOON_KEY) === "1"; } catch(e){}
+  let ag = null, agTimer = null;
+
+  // huidige fase volgens de klok, los van de animatie
+  function ademState(now){
+    const startT = begonnen ? sessieStart : prepTot;
+    if (now < startT) return {fase: null};
+    return {fase: cyclusPos(patroonKey, (now - startT) / 1000).fase};
+  }
+
+  function startAdemtoon(stateFn){
+    if (!audioCtx) return null;
+    stopAdemtoon(true);
+    const master = audioCtx.createGain();
+    master.gain.value = 1;
+    master.connect(audioCtx.destination);
+    ag = {master, stateFn, vorige: null, id: Math.random()};
+    clearInterval(agTimer);
+    agTimer = setInterval(updateAdemtoon, 30);
+    updateAdemtoon();
+    return ag.id;
+  }
+
+  function noot(freq, dur, piek){
+    const t = audioCtx.currentTime + 0.03;   // net in de toekomst plannen voorkomt een tikje bij de start
+    const aanzet = Math.min(0.7, dur * 0.18);
+    const uitloop = Math.min(0.4, dur * 0.1);   // korte uitloop: de toon klinkt door tot vlak voor de bel
+    const filt = audioCtx.createBiquadFilter();
+    filt.type = "lowpass";
+    filt.frequency.value = 900;
+    filt.Q.value = 0.5;
+    const env = audioCtx.createGain();
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.linearRampToValueAtTime(piek, t + aanzet);                  // zacht opkomen
+    env.gain.linearRampToValueAtTime(piek * 0.8, t + dur - uitloop);     // blijft hoorbaar zolang de fase duurt
+    env.gain.linearRampToValueAtTime(0.0001, t + dur);                   // pas op het laatste moment weg, precies op de wissel
+    filt.connect(env).connect(ag.master);
+    // zuivere grondtoon met een vleugje boventonen voor een warme klank
+    let actief = 3;
+    [[1, 1], [2, 0.12], [3, 0.035]].forEach(([mul, g]) => {
+      const o = audioCtx.createOscillator();
+      o.type = "sine";
+      o.frequency.value = freq * mul;
+      const og = audioCtx.createGain();
+      og.gain.value = g;
+      o.connect(og).connect(filt);
+      // na afloop alles loskoppelen, anders stapelen oude noten zich op en gaat het geluid kraken
+      o.onended = () => {
+        try { o.disconnect(); og.disconnect(); } catch(e){}
+        if (--actief === 0){ try { filt.disconnect(); env.disconnect(); } catch(e){} }
+      };
+      o.start(t);
+      o.stop(t + dur + 0.3);
+    });
+  }
+
+  function updateAdemtoon(){
+    if (!ag) return;
+    const f = ag.stateFn(performance.now()).fase;
+    if (f === ag.vorige) return;
+    ag.vorige = f;
+    if (!f) return;
+    if (f.type === "in") noot(329.6, f.dur, 0.085);       // E4: hoog
+    else if (f.type === "out") noot(220, f.dur, 0.085);   // A3: een kwint lager
+  }
+
+  function stopAdemtoon(direct){
+    clearInterval(agTimer);
+    agTimer = null;
+    if (!ag || !audioCtx) return;
+    const oud = ag;
+    ag = null;
+    const t = audioCtx.currentTime, duur = direct ? 0.05 : 1.2;
+    try {
+      oud.master.gain.cancelScheduledValues(t);
+      oud.master.gain.setValueAtTime(Math.max(0.0001, oud.master.gain.value), t);
+      oud.master.gain.exponentialRampToValueAtTime(0.0001, t + duur);
+    } catch(e){}
+    setTimeout(() => { try { oud.master.disconnect(); } catch(e){} }, (duur + 0.3) * 1000);
+  }
+
+  // aanzetten laat één proefademhaling horen: 3 s in, 4 s uit
+  const PROEF_IN = {type: "in", dur: 3}, PROEF_UIT = {type: "out", dur: 4};
+  tglAdemtoon.addEventListener("change", () => {
+    try { localStorage.setItem(ADEMTOON_KEY, tglAdemtoon.checked ? "1" : "0"); } catch(e){}
+    if (running) return;
+    if (!tglAdemtoon.checked){ stopAdemtoon(false); return; }
+    zorgAudio();
+    const t0 = performance.now();
+    const id = startAdemtoon(now => ({fase: (now - t0) < 3000 ? PROEF_IN : PROEF_UIT}));
+    setTimeout(() => { if (ag && ag.id === id && !running) stopAdemtoon(false); }, 7500);
+  });
+
+  /* ── scherm wakker houden ──────────────────────────── */
+  async function pakWakeLock(){
+    try { if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request("screen"); }
+    catch(e){ wakeLock = null; }
+  }
+  function laatWakeLock(){
+    try { if (wakeLock){ wakeLock.release(); } } catch(e){}
+    wakeLock = null;
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && running) pakWakeLock();
+  });
+
+  /* ── canvas maten ──────────────────────────────────── */
+  const dprNu = () => Math.min(window.devicePixelRatio || 1, 2);
+  function maat(cnv, c){
+    const r = cnv.getBoundingClientRect();
+    const dpr = dprNu();
+    cnv.width = Math.max(1, Math.round(r.width * dpr));
+    cnv.height = Math.max(1, Math.round(r.height * dpr));
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return [r.width, r.height];
+  }
+  function laagCanvas(w, h){
+    const dpr = dprNu();
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * dpr));
+    c.height = Math.max(1, Math.round(h * dpr));
+    const x = c.getContext("2d");
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return [c, x];
+  }
+  function maatSessie(){ [W, H] = maat(el.canvas, ctx); zandLaag = null; }
+  function maatUitleg(){
+    [hw, hh] = maat(el.hartCv, hctx);
+    [bw, bh] = maat(el.balansCv, bctx);
+    hartLaag = null; balansLaag = null;
+  }
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (running) maatSessie();
+      if (uitlegKey) maatUitleg();
+    }, 80);
+  });
+
+  /* ════ sessie-animaties ════ */
+
+  // GOLF · water stijgt en zakt in een cirkel
+  function tekenGolf(now){
+    const cx = W/2, cy = H/2, R = Math.min(W,H) * 0.42;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI*2);
+    ctx.fillStyle = rgba(T.surface, 0.6);
+    ctx.fill();
+    ctx.strokeStyle = rgba(T.ink, 0.14);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R - 2, 0, Math.PI*2);
+    ctx.clip();
+
+    // waterpeil: helemaal leeg tot helemaal vol, inclusief de golfhoogte
+    const level = (cy + R + 6) - pos * (2 * R + 22);
+    // golven zijn het rustigst als het water bijna leeg of vol is
+    const amp = R * (reduced ? 0.012 : 0.05) * (0.45 + 0.55 * Math.sin(Math.PI * Math.min(1, Math.max(0, pos))));
+    const t = reduced ? now * 0.3 : now;
+
+    // vloeiende golflijn door punten met kwadratische curves
+    function golflijn(y0, a, snel, lengte, off){
+      const pts = [];
+      for (let x = cx - R - 12; x <= cx + R + 12; x += 9){
+        const k = x / lengte;
+        pts.push([x, y0
+          + Math.sin(k + t * snel + off) * a
+          + Math.sin(k * 1.7 - t * snel * 0.6 + off * 1.3) * a * 0.35]);
+      }
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length - 1; i++){
+        ctx.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i+1][0]) / 2, (pts[i][1] + pts[i+1][1]) / 2);
+      }
+      ctx.lineTo(pts[pts.length-1][0], pts[pts.length-1][1]);
+    }
+    function laag(y0, a, snel, lengte, off, vul){
+      ctx.beginPath();
+      golflijn(y0, a, snel, lengte, off);
+      ctx.lineTo(cx + R + 12, cy + R + 12);
+      ctx.lineTo(cx - R - 12, cy + R + 12);
+      ctx.closePath();
+      ctx.fillStyle = vul;
+      ctx.fill();
+    }
+
+    // twee lagen: achter licht en traag, voor vol en helder
+    laag(level - amp * 0.8, amp * 0.85, -0.0008, R * 0.4, 2.5, oranje(0.32));
+    const grad = ctx.createLinearGradient(0, level - amp, 0, cy + R);
+    grad.addColorStop(0, oranje(0.95));
+    grad.addColorStop(1, oranje(0.98, 0.9));
+    laag(level + amp * 0.4, amp, 0.0012, R * 0.3, 0, grad);
+
+    // zachte glans op de kam van de voorste golf
+    ctx.beginPath();
+    golflijn(level + amp * 0.4, amp, 0.0012, R * 0.3, 0);
+    ctx.strokeStyle = "rgba(255,255,255,0.42)";
+    ctx.lineWidth = 2;
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    // licht schaduwrandje onderin, zodat het water diepte krijgt
+    const diep = ctx.createRadialGradient(cx, cy - R * 0.2, R * 0.75, cx, cy, R);
+    diep.addColorStop(0, "rgba(0,0,0,0)");
+    diep.addColorStop(1, "rgba(0,0,0,0.08)");
+    ctx.fillStyle = diep;
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+    ctx.restore();
+  }
+
+  // BUBBEL · opblazen, zweven, leeglopen
+  function tekenBubbel(now, f){
+    const cx = W/2, cy = H/2, Rmax = Math.min(W,H) * 0.39;
+    let r = Rmax * (0.5 + 0.5 * pos);
+    if (f.type === "hold" && !reduced) r += Math.sin(now * 0.004) * Rmax * 0.012;
+
+    if (!reduced){
+      if (Math.random() < 0.045 && microBellen.length < 10){
+        microBellen.push({
+          x: cx + (Math.random()*2 - 1) * W * 0.38, y: H - 4,
+          r: 1.5 + Math.random() * 2.5, v: 0.3 + Math.random() * 0.4
+        });
+      }
+      microBellen = microBellen.filter(b => b.y > -10);
+      ctx.strokeStyle = rgba(T.ink, 0.22);
+      ctx.lineWidth = 1;
+      microBellen.forEach(b => {
+        b.y -= b.v;
+        b.x += Math.sin(now * 0.0015 + b.y * 0.04) * 0.3;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
+        ctx.stroke();
+      });
+    }
+
+    const grad = ctx.createRadialGradient(cx - r*0.32, cy - r*0.36, r*0.08, cx, cy, r);
+    grad.addColorStop(0, "rgba(255,255,255,0.95)");
+    grad.addColorStop(0.3, oranje(0.85));
+    grad.addColorStop(1, oranje(0.95, 0.8));
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(cx - r*0.34, cy - r*0.42, r*0.2, r*0.1, -0.45, 0, Math.PI*2);
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.fill();
+  }
+
+  // BOX · lichtpunt langs de vier zijden
+  function tekenBox(now, f, rawP){
+    const m = Math.min(W,H) * 0.2;
+    const L = Math.min(W,H) - m * 2;
+    const HOEK = [[m, m+L], [m, m], [m+L, m], [m+L, m+L]];
+    const rr = (c) => { c.beginPath(); c.moveTo(m+12, m); c.arcTo(m+L, m, m+L, m+L, 12); c.arcTo(m+L, m+L, m, m+L, 12); c.arcTo(m, m+L, m, m, 12); c.arcTo(m, m, m+L, m, 12); c.closePath(); };
+
+    rr(ctx);
+    ctx.fillStyle = oranje(0.07 + pos * 0.16);
+    ctx.fill();
+    ctx.strokeStyle = rgba(T.ink, 0.16);
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = rgba(T.ink, 0.28);
+    HOEK.forEach(h => { ctx.beginPath(); ctx.arc(h[0], h[1], 4, 0, Math.PI*2); ctx.fill(); });
+
+    const i = PATRONEN[patroonKey].fases.length === 4 ? faseIdx : 0;
+    const a = HOEK[i], b = HOEK[(i+1) % 4];
+    const dx = a[0] + (b[0] - a[0]) * rawP;
+    const dy = a[1] + (b[1] - a[1]) * rawP;
+    const pad = () => {
+      ctx.beginPath();
+      ctx.moveTo(HOEK[0][0], HOEK[0][1]);
+      for (let z = 0; z < i; z++) ctx.lineTo(HOEK[z+1][0], HOEK[z+1][1]);
+      ctx.lineTo(dx, dy);
+    };
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    pad(); ctx.strokeStyle = oranje(0.16); ctx.lineWidth = 14; ctx.stroke();
+    pad(); ctx.strokeStyle = oranje(0.95); ctx.lineWidth = 5; ctx.stroke();
+
+    spoor.push({x: dx, y: dy, leven: 1});
+    if (spoor.length > 26) spoor.shift();
+    spoor.forEach(s => {
+      s.leven -= 0.045;
+      if (s.leven <= 0) return;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 6 * s.leven, 0, Math.PI*2);
+      ctx.fillStyle = oranje(0.3 * s.leven);
+      ctx.fill();
+    });
+    spoor = spoor.filter(s => s.leven > 0);
+
+    const gl = ctx.createRadialGradient(dx, dy, 0, dx, dy, 24);
+    gl.addColorStop(0, oranje(0.45));
+    gl.addColorStop(1, oranje(0));
+    ctx.fillStyle = gl;
+    ctx.beginPath(); ctx.arc(dx, dy, 24, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath();
+    ctx.arc(dx, dy, 8, 0, Math.PI*2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.strokeStyle = oranje(1);
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  }
+
+  // STRAND · eb en vloed
+  function schelp(c, x, y, r){
+    c.save();
+    c.translate(x, y);
+    c.fillStyle = rgba(T.shell, 1);
+    c.strokeStyle = rgba(T.shellLine, 1);
+    c.lineWidth = 1;
+    c.beginPath(); c.arc(0, 0, r, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+    for (let i = 1; i < 4; i++){
+      const a = Math.PI + (Math.PI / 4) * i;
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); c.stroke();
+    }
+    c.restore();
+  }
+  function zeester(x, y, r, now){
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(reduced ? 0 : Math.sin(now * 0.0004) * 0.08);
+    ctx.fillStyle = rgba(T.star, 1);
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++){
+      const rad = i % 2 === 0 ? r : r * 0.45;
+      const a = (Math.PI * 2 * i) / 10 - Math.PI / 2;
+      if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  function maakZandLaag(cx, cy, R){
+    const [c, z] = laagCanvas(W, H);
+    z.save();
+    z.beginPath(); z.arc(cx, cy, R - 1, 0, Math.PI*2); z.clip();
+    const gr = z.createLinearGradient(0, cy - R, 0, cy + R);
+    gr.addColorStop(0, rgba(T.sand, 1));
+    gr.addColorStop(1, rgba(T.sand2, 1));
+    z.fillStyle = gr;
+    z.fillRect(cx - R, cy - R, R*2, R*2);
+    let seed = 11;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let i = 0; i < 620; i++){
+      const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * R;
+      z.fillStyle = i % 3 ? rgba(T.wet, 0.13) : "rgba(255,255,255,0.35)";
+      z.fillRect(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1.3, 1.3);
+    }
+    schelp(z, cx - R*0.38, cy + R*0.52, R*0.075);
+    schelp(z, cx + R*0.12, cy + R*0.72, R*0.055);
+    z.restore();
+    return c;
+  }
+  function golfpuntjes(cx, R, y0, tijd){
+    const pts = [];
+    for (let x = cx - R - 4; x <= cx + R + 6; x += 5){
+      pts.push([x, y0
+        + Math.sin(x * 0.028 + tijd * 0.0014) * (reduced ? 2 : 6)
+        + Math.sin(x * 0.065 - tijd * 0.0009) * (reduced ? 1 : 3)]);
+    }
+    return pts;
+  }
+  function lijnLangs(pts){
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  }
+  function tekenStrand(now, f){
+    const cx = W/2, cy = H/2, R = Math.min(W,H) * 0.43;
+    if (!zandLaag) zandLaag = maakZandLaag(cx, cy, R);
+    ctx.drawImage(zandLaag, 0, 0, W, H);
+
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R - 1, 0, Math.PI*2); ctx.clip();
+    zeester(cx + R*0.45, cy + R*0.38, R*0.07, now);
+
+    const edge = (cy - R*0.62) + pos * (R * 1.28);
+    const pts = golfpuntjes(cx, R, edge, now);
+
+    // nat zand: per punt de golfvorm op het verste punt van de vloed
+    if (!natLijn || natLijn.length !== pts.length) natLijn = pts.map(p => p[1]);
+    const opkomend = edge >= vorigeEdge;
+    vorigeEdge = edge;
+    for (let i = 0; i < pts.length; i++) if (pts[i][1] >= natLijn[i]) natLijn[i] = pts[i][1];
+    if (opkomend) natAlpha = 0.42;
+    else natAlpha *= 0.9965;
+    if (natAlpha < 0.02) natLijn = pts.map(p => p[1]);
+
+    if (natAlpha > 0.02){
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1] + 2);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1] + 2);
+      for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(pts[i][0], natLijn[i] + 5);
+      ctx.closePath();
+      ctx.fillStyle = rgba(T.wet, natAlpha * 0.75);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], natLijn[0] + 5);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], natLijn[i] + 5);
+      ctx.strokeStyle = rgba(T.wet, natAlpha * 1.4);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    ctx.beginPath();
+    lijnLangs(pts);
+    ctx.lineTo(cx + R + 6, cy - R - 4);
+    ctx.lineTo(cx - R - 4, cy - R - 4);
+    ctx.closePath();
+    const zee = ctx.createLinearGradient(0, cy - R, 0, edge);
+    zee.addColorStop(0, oranje(0.96, 0.85));
+    zee.addColorStop(1, oranje(0.9));
+    ctx.fillStyle = zee;
+    ctx.fill();
+
+    if (!reduced){
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.lineWidth = 2;
+      [0.35, 0.62].forEach((fr, i) => {
+        const gy = (cy - R) + (edge - (cy - R)) * fr;
+        if (gy < edge - 14){
+          ctx.beginPath();
+          for (let x = cx - R; x <= cx + R; x += 6){
+            const y = gy + Math.sin(x * 0.03 + now * 0.0012 + i * 2.1) * 4;
+            if (x === cx - R) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      });
+    }
+
+    ctx.beginPath();
+    lijnLangs(pts);
+    ctx.strokeStyle = "rgba(255,255,255,0.92)";
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    if (!reduced){
+      if (f.type === "out" && Math.random() < 0.3 && schuim.length < 26){
+        schuim.push({x: cx + (Math.random()*2 - 1) * R * 0.85, y: edge + 4 + Math.random() * 6, r: 1.5 + Math.random() * 2.5, leven: 1});
+      }
+      schuim.forEach(s => {
+        s.leven -= 0.008;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+        ctx.fillStyle = "rgba(255,255,255," + (0.8 * s.leven).toFixed(3) + ")";
+        ctx.fill();
+      });
+      schuim = schuim.filter(s => s.leven > 0 && s.y > edge - 2);
+    }
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI*2);
+    ctx.strokeStyle = rgba(T.ink, 0.14);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function teken(now, f, rawP){
+    ctx.clearRect(0, 0, W, H);
+    // zachte gloed die meeademt, getekend in plaats van een dure CSS blur
+    const cx = W/2, cy = H/2, M = Math.min(W,H);
+    // de gloed blijft binnen het canvas, zodat er nooit een rechthoekige rand zichtbaar wordt
+    const a = 0.1 + 0.14 * pos;
+    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, M * 0.5);
+    glow.addColorStop(0, oranje(a));
+    glow.addColorStop(0.55 + 0.2 * pos, oranje(a * 0.55));
+    glow.addColorStop(0.9, oranje(a * 0.08));
+    glow.addColorStop(1, oranje(0));
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    const naam = PATRONEN[patroonKey].anim;
+    if (naam === "golf") tekenGolf(now);
+    else if (naam === "bubbel") tekenBubbel(now, f);
+    else if (naam === "box") tekenBox(now, f, rawP);
+    else tekenStrand(now, f);
+  }
+
+  /* ── ademmotor ─────────────────────────────────────── */
+  const easeInOut = x => 0.5 - 0.5 * Math.cos(Math.PI * x);
+
+  function zetLabel(tekst){
+    if (tekst === laatsteFase) return;
+    laatsteFase = tekst;
+    el.fase.textContent = tekst;
+    if (!reduced && el.fase.animate) el.fase.animate([{opacity:0, transform:"translateY(4px)"}, {opacity:1, transform:"none"}], {duration:400, easing:"ease-out"});
+  }
+  function zetTel(sec){
+    if (sec === laatsteTel) return;
+    laatsteTel = sec;
+    el.tel.textContent = sec;
+    if (!reduced && el.tel.animate) el.tel.animate([{opacity:0.35, transform:"scale(.9)"}, {opacity:1, transform:"none"}], {duration:350, easing:"ease-out"});
+  }
+  const klok = sec => Math.floor(sec/60) + ":" + String(sec % 60).padStart(2,"0");
+
+  function tick(now){
+    if (!running) return;
+    const fases = PATRONEN[patroonKey].fases;
+
+    // voorbereiding: glijdt soepel naar de nulstand van de eerste inademing
+    if (now < prepTot){
+      const rest = (prepTot - now) / 1000;
+      zetLabel("Maak je klaar");
+      zetTel(Math.max(1, Math.ceil(rest)));
+      const prog = Math.min(1, Math.max(0, 1 - rest / 3));
+      pos = 0.15 * (0.5 + 0.5 * Math.cos(Math.PI * prog));
+      teken(now, fases[0], 0);
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+    if (!begonnen){
+      begonnen = true;
+      faseStart = now;
+      sessieStart = now;
+      faseCue("in");
+      planTikjes(fases[0], 0);
+    }
+
+    let f = fases[faseIdx];
+    let t = (now - faseStart) / 1000;
+    let wissels = 0;
+    while (t >= f.dur){
+      if (afronden && f.type === "out"){ klaar(); return; }
+      faseStart += f.dur * 1000;
+      const vorige = f;
+      faseIdx = (faseIdx + 1) % fases.length;
+      f = fases[faseIdx];
+      t = (now - faseStart) / 1000;
+      if (f.type === "hold") holdPos = vorige.type === "in" ? 1 : 0;
+      wissels++;
+    }
+    if (wissels){   // één cue, ook na terugkomen in het tabblad
+      faseCue(f.type);
+      planTikjes(f, t);
+    }
+
+    const rawP = Math.min(t / f.dur, 1);
+    const p = easeInOut(rawP);
+    pos = f.type === "in" ? p : f.type === "out" ? 1 - p : holdPos;
+
+    teken(now, f, rawP);
+    bandLive(now);
+    zetLabel(f.lbl);
+    zetTel(Math.max(1, Math.ceil(f.dur - t)));
+
+    const verstreken = (now - sessieStart) / 1000;
+    if (duurMin !== 0){
+      const totaal = duurMin * 60;
+      if (!afronden && verstreken >= totaal){
+        afronden = true;
+        el.info.textContent = "Nog even rustig uitademen";
+      }
+      el.ring.style.strokeDashoffset = (100 - Math.min(1, verstreken / totaal) * 100).toFixed(2);
+    } else {
+      if (!ringDuur){ ringStart = now; ringDuur = nieuweRingDuur(); }
+      let frac = (now - ringStart) / 1000 / ringDuur;
+      if (frac >= 1){
+        ringStart = now;
+        ringDuur = nieuweRingDuur();
+        frac = 0;
+        if (!reduced && el.ring.animate) el.ring.animate([{opacity:0}, {opacity:1}], {duration:1200, easing:"ease-out"});
+      }
+      el.ring.style.strokeDashoffset = (100 - frac * 100).toFixed(2);
+    }
+
+    rafId = requestAnimationFrame(tick);
+  }
+
+  /* ── start, stop, klaar ────────────────────────────── */
+  function start(){
+    zorgAudio();
+    pakWakeLock();
+    running = true;
+    begonnen = false;
+    afronden = false;
+    faseIdx = 0;
+    pos = 0.15;
+    holdPos = 0;
+    laatsteTel = null;
+    laatsteFase = null;
+    waterBellen = []; microBellen = []; spoor = []; schuim = [];
+    natLijn = null; natAlpha = 0; vorigeEdge = -1e9;
+
+    const p = PATRONEN[patroonKey];
+    el.sNaam.textContent = p.naam;
+    el.sRitme.textContent = p.ritme + (duurMin ? " · " + duurMin + " min" : " · vrije sessie");
+    el.ring.style.strokeDashoffset = "100";
+    ringDuur = 0;
+    band.som = 0; band.n = 0; band.cohT = 0; band.reeks = []; lw = 0;
+    el.info.textContent = "";
+    el.home.hidden = true;
+    el.sessie.hidden = false;
+    el.toast.classList.remove("show");
+    maatSessie();
+    el.sessie.focus({preventScroll:true});
+    verbergStop();
+
+    prepTot = performance.now() + 3000;
+    if (tglAdemtoon.checked) startAdemtoon(ademState);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function sluitSessie(){
+    running = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+    laatWakeLock();
+    stopAdemtoon(false);
+    stopTikjes();
+    clearTimeout(stopTimer);
+    el.sessie.classList.remove("toon-stop", "verberg-cursor");
+    el.sessie.hidden = true;
+    el.home.hidden = false;
+    el.start.focus({preventScroll:true});
+  }
+
+  function toonToast(tekst){
+    el.toast.textContent = tekst;
+    el.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove("show"), 5500);
+  }
+
+  function stopHandmatig(){
+    const verstreken = begonnen ? (performance.now() - sessieStart) / 1000 : 0;
+    sluitSessie();
+    if (verstreken >= 30){
+      voegMetingToe(performance.now());
+      bewaarSessie(verstreken / 60);
+      toonToast("Mooi gedaan · " + klok(Math.floor(verstreken)) + " geademd" + cohTekst());
+    }
+  }
+
+  function klaar(){
+    const verstreken = (performance.now() - sessieStart) / 1000;
+    sluitSessie();
+    eindCue();
+    voegMetingToe(performance.now());
+    bewaarSessie(verstreken / 60);
+    toonToast("Sessie voltooid · " + klok(Math.round(verstreken)) + " geademd" + cohTekst());
+  }
+
+  el.start.addEventListener("click", () => startMetVraag());
+  el.stop.addEventListener("click", stopHandmatig);
+
+  // stopknop: verschijnt bij beweging en verdwijnt na een paar seconden rust
+  let stopTimer = null;
+  function toonStop(){
+    if (!running) return;
+    el.sessie.classList.add("toon-stop");
+    el.sessie.classList.remove("verberg-cursor");
+    clearTimeout(stopTimer);
+    stopTimer = setTimeout(verbergStop, 3000);
+  }
+  function verbergStop(){
+    clearTimeout(stopTimer);
+    // niet wegfaden terwijl je muis erop staat of de knop focus heeft
+    if (running && (el.stop.matches(":hover") || document.activeElement === el.stop)){
+      stopTimer = setTimeout(verbergStop, 1500);
+      return;
+    }
+    el.sessie.classList.remove("toon-stop");
+    if (running) el.sessie.classList.add("verberg-cursor");
+  }
+  el.sessie.addEventListener("pointermove", toonStop);
+  el.sessie.addEventListener("pointerdown", toonStop);
+  el.stop.addEventListener("focus", toonStop);
+  el.sessie.addEventListener("keydown", e => { if (e.key === "Tab") toonStop(); });
+
+  /* ════ uitlegpagina ════ */
+  const sec = d => String(d).replace(".", ",");
+
+  // ademstand op tijdstip t binnen één cyclus
+  function cyclusPos(key, tSec){
+    const fases = PATRONEN[key].fases;
+    const Tc = fases.reduce((s, f) => s + f.dur, 0);
+    let t = ((tSec % Tc) + Tc) % Tc;
+    let voor = 0;
+    for (const f of fases){
+      if (t < f.dur){
+        const p = easeInOut(t / f.dur);
+        return {pos: f.type === "in" ? p : f.type === "out" ? 1 - p : voor, fase: f};
+      }
+      t -= f.dur;
+      if (f.type === "in") voor = 1;
+      else if (f.type === "out") voor = 0;
+    }
+    return {pos: 0, fase: fases[0]};
+  }
+
+  function openUitleg(key){
+    uitlegKey = key;
+    const p = PATRONEN[key];
+    const Tc = p.fases.reduce((s, f) => s + f.dur, 0);
+    el.uGlyph.innerHTML = GLYPH[p.anim];
+    el.uTitel.textContent = p.naam;
+    el.uSub.textContent = p.ritme + " · " + p.doel;
+    el.uFeiten.innerHTML = p.feiten.map(f => '<div class="feit"><b>' + f[0] + '</b><span>' + f[1] + '</span></div>').join("");
+    el.uCyclus.innerHTML = p.fases.map(f =>
+      '<div class="cyc ' + f.type + '" style="flex:' + f.dur + '"><span>' + (f.type === "in" ? "In" : f.type === "out" ? "Uit" : "Vast") + '</span><b>' + sec(f.dur) + ' s</b></div>'
+    ).join("");
+    const perMin = 60 / Tc;
+    el.uCyclusCap.textContent = "Eén cyclus duurt " + sec(Tc) + " seconden. Dat is " + sec(Math.round(perMin * 100) / 100) + " ademhalingen per minuut, tegenover zo'n 12 tot 18 bij gewoon ademen.";
+    el.uLichaam.textContent = p.lichaam;
+    const insKaart = $("uInstructieKaart"), insLijst = $("uInstructie");
+    insLijst.textContent = "";
+    (p.instructie || []).forEach(([kop, tekst]) => {
+      const d = document.createElement("div");
+      d.className = "ins";
+      const b = document.createElement("b");
+      b.textContent = kop;
+      const q = document.createElement("p");
+      q.textContent = tekst;
+      d.append(b, q);
+      insLijst.appendChild(d);
+    });
+    $("uCheck").textContent = p.check || "";
+    $("uCheck").hidden = !p.check;
+    insKaart.hidden = !(p.instructie && p.instructie.length);
+    el.home.hidden = true;
+    el.uitleg.hidden = false;
+    el.uitleg.scrollTop = 0;
+    el.terug.focus({preventScroll:true});
+    uNeedle = 0.5;
+    requestAnimationFrame(() => {
+      maatUitleg();
+      uitlegStart = performance.now();
+      if (uitlegRaf) cancelAnimationFrame(uitlegRaf);
+      uitlegRaf = requestAnimationFrame(uitlegTick);
+    });
+  }
+
+  function sluitUitleg(){
+    if (uitlegRaf) cancelAnimationFrame(uitlegRaf);
+    uitlegRaf = null;
+    const key = uitlegKey;
+    uitlegKey = null;
+    el.uitleg.hidden = true;
+    el.home.hidden = false;
+    const kaart = el.goals.querySelector('[data-key="' + key + '"] .g-uitleg');
+    if (kaart) kaart.focus({preventScroll:true});
+  }
+
+  function uitlegTick(now){
+    if (!uitlegKey) return;
+    tekenHart(now);
+    tekenBalans(now);
+    uitlegRaf = requestAnimationFrame(uitlegTick);
+  }
+
+  // statische laag van de hartgrafiek, één keer per maat of thema getekend
+  function bouwHartLaag(){
+    const p = PATRONEN[uitlegKey];
+    const Tc = p.fases.reduce((s, f) => s + f.dur, 0);
+    const L = 4, Rm = 4, top = 24, bot = 6;
+    const plotW = hw - L - Rm;
+    const binnenH = hh - top - bot;
+    const aTop = top + 22, aH = binnenH * 0.3;
+    const hTop = aTop + aH + 38, hH = binnenH * 0.3;
+    const lag = Math.min(1, Tc * 0.08);
+    hartGeo = {Tc, L, top, bot, plotW, aTop, aH, hTop, hH, lag};
+    const [c, z] = laagCanvas(hw, hh);
+
+    let x0 = L;
+    z.font = "700 11px 'Nunito Sans', system-ui, sans-serif";
+    z.textAlign = "center";
+    p.fases.forEach(f => {
+      const bw2 = plotW * f.dur / Tc;
+      z.fillStyle = f.type === "in" ? oranje(0.12) : f.type === "out" ? oranje(0.05) : rgba(T.ink, 0.05);
+      z.fillRect(x0 + 1, top, bw2 - 2, binnenH);
+      z.fillStyle = rgba(T.ink, 0.6);
+      z.fillText((f.type === "in" ? "in" : f.type === "out" ? "uit" : "vast") + " " + sec(f.dur) + " s", x0 + bw2/2, 15);
+      x0 += bw2;
+    });
+
+    z.textAlign = "left";
+    z.fillStyle = rgba(T.ink, 0.55);
+    z.fillText("longvulling", L + 8, aTop - 8);
+    z.fillText("hartslag", L + 8, hTop - 8);
+
+    const curve = (y0, h, verschuif, kleur) => {
+      z.beginPath();
+      for (let i = 0; i <= 240; i++){
+        const t = Tc * i / 240;
+        const y = y0 + h - cyclusPos(uitlegKey, t - verschuif).pos * h;
+        const x = L + plotW * i / 240;
+        if (i === 0) z.moveTo(x, y); else z.lineTo(x, y);
+      }
+      z.strokeStyle = kleur;
+      z.lineWidth = 3;
+      z.lineJoin = "round";
+      z.stroke();
+    };
+    curve(aTop, aH, 0, oranje(1));
+    curve(hTop, hH, lag, rgba(T.ink, 0.9));
+    hartLaag = c;
+  }
+
+  function tekenHart(now){
+    if (!hw) return;
+    if (!hartLaag) bouwHartLaag();
+    const g = hartGeo;
+    hctx.clearRect(0, 0, hw, hh);
+    hctx.drawImage(hartLaag, 0, 0, hw, hh);
+    const tNu = ((now - uitlegStart) / 1000) % g.Tc;
+    const x = g.L + g.plotW * tNu / g.Tc;
+    hctx.strokeStyle = rgba(T.ink, 0.22);
+    hctx.lineWidth = 1.5;
+    hctx.beginPath(); hctx.moveTo(x, g.top); hctx.lineTo(x, hh - g.bot); hctx.stroke();
+    const ya = g.aTop + g.aH - cyclusPos(uitlegKey, tNu).pos * g.aH;
+    const yh = g.hTop + g.hH - cyclusPos(uitlegKey, tNu - g.lag).pos * g.hH;
+    [[ya, oranje(1)], [yh, rgba(T.ink, 1)]].forEach(([y, k]) => {
+      hctx.beginPath();
+      hctx.arc(x, y, 6, 0, Math.PI*2);
+      hctx.fillStyle = rgba(T.surface, 1);
+      hctx.fill();
+      hctx.strokeStyle = k;
+      hctx.lineWidth = 3;
+      hctx.stroke();
+    });
+  }
+
+  function bouwBalansLaag(){
+    const p = PATRONEN[uitlegKey];
+    const Tc = p.fases.reduce((s, f) => s + f.dur, 0);
+    const L = 16, barY = 28, barH = 16;
+    const [c, z] = laagCanvas(bw, bh);
+    const grad = z.createLinearGradient(L, 0, bw - L, 0);
+    grad.addColorStop(0, rgba(T.ink, 0.16));
+    grad.addColorStop(1, oranje(0.9));
+    z.beginPath();
+    const w2 = bw - 2*L, r = 8;
+    z.moveTo(L + r, barY); z.arcTo(L + w2, barY, L + w2, barY + barH, r); z.arcTo(L + w2, barY + barH, L, barY + barH, r);
+    z.arcTo(L, barY + barH, L, barY, r); z.arcTo(L, barY, L + w2, barY, r); z.closePath();
+    z.fillStyle = grad;
+    z.fill();
+
+    let rem = 0;
+    p.fases.forEach(f => { if (f.type === "out") rem += f.dur; else if (f.type === "hold") rem += f.dur * 0.5; });
+    const gemX = L + (0.12 + 0.76 * (rem / Tc)) * w2;
+    z.beginPath();
+    z.moveTo(gemX, barY + barH + 6);
+    z.lineTo(gemX - 7, barY + barH + 17);
+    z.lineTo(gemX + 7, barY + barH + 17);
+    z.closePath();
+    z.fillStyle = rgba(T.deep, 1);
+    z.fill();
+    z.font = "700 11px 'Nunito Sans', system-ui, sans-serif";
+    z.textAlign = "center";
+    z.fillStyle = rgba(T.ink, 0.6);
+    z.fillText("zwaartepunt " + Math.round(rem / Tc * 100) + "% rem", Math.min(Math.max(gemX, 80), bw - 80), barY + barH + 34);
+    balansLaag = {c, L, barY, barH, w2};
+  }
+
+  function tekenBalans(now){
+    if (!bw) return;
+    if (!balansLaag) bouwBalansLaag();
+    const g = balansLaag;
+    bctx.clearRect(0, 0, bw, bh);
+    bctx.drawImage(g.c, 0, 0, bw, bh);
+    const st = cyclusPos(uitlegKey, (now - uitlegStart) / 1000);
+    const doel = st.fase.type === "out" ? 0.88 : st.fase.type === "in" ? 0.26 : 0.6;
+    uNeedle += (doel - uNeedle) * 0.03;
+    const x = g.L + uNeedle * g.w2, y = g.barY + g.barH/2;
+    bctx.beginPath();
+    bctx.arc(x, y + 2, 14, 0, Math.PI*2);
+    bctx.fillStyle = "rgba(0,0,0,0.12)";
+    bctx.fill();
+    bctx.beginPath();
+    bctx.arc(x, y, 13, 0, Math.PI*2);
+    bctx.fillStyle = rgba(T.surface, 1);
+    bctx.fill();
+    bctx.strokeStyle = oranje(1);
+    bctx.lineWidth = 3.5;
+    bctx.stroke();
+  }
+
+  el.terug.addEventListener("click", sluitUitleg);
+  el.uStart.addEventListener("click", () => {
+    const key = uitlegKey;
+    sluitUitleg();
+    kiesPatroon(key);
+    startMetVraag();
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (running) stopHandmatig();
+    else if (uitlegKey) sluitUitleg();
+  });
+})();
+</script>
+
+</html>
