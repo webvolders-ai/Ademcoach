@@ -1345,7 +1345,7 @@
 
   async function verbindBand(alles){
     if (!navigator.bluetooth){
-      bandMelding("Deze browser kan geen Bluetooth. Open de Ademcoach via webvolders-ai.github.io/ademcoach in Chrome of Edge, op je laptop of een Android-telefoon.", true);
+      bandMelding("Deze browser kan geen Bluetooth. Open de Ademcoach via webvolders-ai.github.io/Ademcoach in Chrome of Edge, op je laptop of een Android-telefoon.", true);
       return;
     }
     try {
@@ -1361,7 +1361,7 @@
       band.verbonden = false;
       const m = (e && e.message) || "";
       if ((e && e.name === "SecurityError") || /permission|policy|disallowed|not allowed/i.test(m)){
-        bandMelding("Bluetooth is hier geblokkeerd: binnen Claude mag een pagina geen apparaten koppelen. Open de Ademcoach via webvolders-ai.github.io/ademcoach in Chrome.", true);
+        bandMelding("Bluetooth is hier geblokkeerd: binnen Claude mag een pagina geen apparaten koppelen. Open de Ademcoach via webvolders-ai.github.io/Ademcoach in Chrome.", true);
       } else if (e && e.name === "NotFoundError" && /adapter/i.test(m)){
         bandMelding("Bluetooth staat uit, of dit apparaat heeft geen Bluetooth.", true);
       } else if (e && e.name === "NotFoundError"){
